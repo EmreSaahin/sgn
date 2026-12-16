@@ -1,0 +1,33 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: clubcheck-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Europe/Istanbul
+      - TZ=Europe/Istanbul
+      # Allow Code nodes to read the mounted read-only regulation text
+      - NODE_FUNCTION_ALLOW_BUILTIN=fs,path
+      # Restrict file system access strictly to /home/node/.n8n-files (security guardrail)
+      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/.n8n-files
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./data:/home/node/.n8n-files:ro
+
+  frontend:
+    image: nginx:alpine
+    container_name: clubcheck-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+volumes:
+  n8n_data:

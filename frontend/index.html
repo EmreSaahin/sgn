@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClubCheck — AGÜ Etkinlik Planı Ön Kontrol</title>
+  <style>
+    :root {
+      --navy: #0f2744;
+      --navy-light: #1b3b63;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
+      padding: 18px 28px;
+      box-shadow: 0 4px 16px rgba(15, 39, 68, 0.14);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 { font-size: 1.35rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand p { font-size: 0.84rem; color: #cbd5e1; margin-top: 2px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(13, 148, 136, 0.25);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+    }
+
+    .privacy-strip {
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.82rem;
+      padding: 9px 20px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      font-size: 1.02rem;
+      color: var(--navy);
+      margin-bottom: 16px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+      margin-bottom: 16px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+    .dropzone input[type="file"] { display: none; }
+    .dropzone-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .dropzone-title { font-weight: 700; font-size: 0.95rem; color: var(--navy); }
+    .dropzone-sub { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+
+    .file-pill {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--teal-soft);
+      color: #115e59;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      max-width: 100%;
+    }
+    .file-remove {
+      background: none;
+      border: none;
+      color: #0f766e;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0 2px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .mode-switch { display: flex; gap: 8px; }
+    .mode-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Results */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+
+    .alert {
+      padding: 13px 15px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.87rem;
+      border-left: 4px solid;
+    }
+    .alert-danger { background: var(--red-soft); border-color: var(--red); color: #7f1d1d; }
+    .alert-warn { background: var(--amber-soft); border-color: var(--amber); color: #78350f; }
+    .alert-ok { background: var(--green-soft); border-color: var(--green); color: #14532d; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .num { font-size: 1.3rem; font-weight: 800; }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--muted); }
+    .num-red { color: var(--red); }
+    .num-amber { color: var(--amber); }
+    .num-green { color: var(--green); }
+    .num-navy { color: var(--navy); }
+
+    .flag-card {
+      border: 1px solid var(--border);
+      border-left: 5px solid;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .flag-red { border-left-color: var(--red); }
+    .flag-amber { border-left-color: var(--amber); }
+    .flag-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .article-title { font-weight: 800; color: var(--navy); font-size: 0.94rem; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 0.71rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-amber { background: var(--amber-soft); color: #b45309; }
+    .b-ver { background: var(--green-soft); color: var(--green); }
+    .b-unver { background: var(--red-soft); color: #991b1b; }
+
+    .quote-box {
+      background: #f8fafc;
+      border-left: 3px solid #94a3b8;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 0.83rem;
+      color: #334155;
+      font-style: italic;
+      border-radius: 0 6px 6px 0;
+    }
+    .flag-exp { font-size: 0.88rem; margin-bottom: 10px; }
+
+    .hitl-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+    }
+    .hitl-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .hitl-btn {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+    }
+    .hitl-btn:hover { background: #f1f5f9; }
+    .hitl-btn.selected-accept { background: var(--green); color: #fff; border-color: var(--green); }
+    .hitl-btn.selected-reject { background: #64748b; color: #fff; border-color: #64748b; }
+    .hitl-btn.selected-escalate { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+    .disclaimer-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.81rem;
+      color: #334155;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      color: var(--muted);
+    }
+    .empty-state h3 { color: var(--navy); margin-bottom: 8px; font-size: 1rem; }
+    .empty-state p { font-size: 0.88rem; max-width: 460px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>ClubCheck</h1>
+        <p>AGÜ Öğrenci Kulüpleri Yönergesi — PDF Ön Kontrol Asistanı</p>
+      </div>
+      <div style="font-size:0.8rem; color:#cbd5e1;">SGN 210 • İnsan Denetimli (HITL)</div>
+    </div>
+  </header>
+
+  <div class="privacy-strip">
+    <strong>GİZLİLİK:</strong> Yalnızca <strong>sentetik</strong> PDF yükleyin. Kişisel veri (TC, telefon, kişisel e-posta) tespit edilirse işlem yapay zekaya gönderilmeden durdurulur.
+  </div>
+
+  <div class="container">
+    <div class="grid">
+      <!-- LEFT: PDF UPLOAD ONLY -->
+      <div class="card">
+        <h2>Belge Yükle</h2>
+
+        <form id="checkForm">
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('pdfInput').click()">
+            <input type="file" id="pdfInput" accept=".pdf,application/pdf" />
+            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-title">Etkinlik Planı PDF'ini Seç veya Sürükle</div>
+            <div class="dropzone-sub">Resmi AGÜ Öğrenci Kulüpleri Yönergesi ile karşılaştırılır</div>
+            <div id="filePill" style="display:none;" class="file-pill" onclick="event.stopPropagation()">
+              <span id="fileNameText"></span>
+              <button type="button" class="file-remove" title="Kaldır" onclick="clearFile()">✕</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn" disabled>
+            <span id="btnLabel">Belgeyi Kontrol Et</span>
+          </button>
+        </form>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="btnLive" onclick="setMode('live')">Canlı</button>
+            <button type="button" class="mode-btn" id="btnTest" onclick="setMode('test')">Test</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: RESULTS -->
+      <div class="card" id="resultPanel">
+        <h2>Karşılaştırma Sonucu</h2>
+        <div class="empty-state">
+          <h3>PDF belgesi bekleniyor</h3>
+          <p>Sol taraftan sentetik bir etkinlik planı PDF'i yükleyip <strong>Belgeyi Kontrol Et</strong> butonuna basın. Yönergeyle çelişen veya belirsiz maddeler alıntılarıyla birlikte burada listelenecek.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pdfInput = document.getElementById('pdfInput');
+    const dropzone = document.getElementById('dropzone');
+    const filePill = document.getElementById('filePill');
+    const fileNameText = document.getElementById('fileNameText');
+    const checkForm = document.getElementById('checkForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const resultPanel = document.getElementById('resultPanel');
+
+    let selectedFile = null;
+    let lastReport = null;
+    let humanDecisions = {};
+    let currentMode = 'live';
+
+    const LIVE_URL = 'http://localhost:5678/webhook/clubcheck';
+    const TEST_URL = 'http://localhost:5678/webhook-test/clubcheck';
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btnLive').classList.toggle('active', mode === 'live');
+      document.getElementById('btnTest').classList.toggle('active', mode === 'test');
+    }
+
+    function updateSelectedFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      const kb = (file.size / 1024).toFixed(1);
+      fileNameText.textContent = `📎 ${file.name} (${kb} KB)`;
+      filePill.style.display = 'inline-flex';
+      submitBtn.disabled = false;
+    }
+
+    function clearFile() {
+      selectedFile = null;
+      pdfInput.value = '';
+      filePill.style.display = 'none';
+      submitBtn.disabled = true;
+    }
+
+    pdfInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) updateSelectedFile(e.target.files[0]);
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        updateSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setDecision(idx, decision) {
+      humanDecisions[idx] = decision;
+      renderReport(lastReport);
+    }
+
+    function renderReport(data) {
+      lastReport = data;
+      const flags = Array.isArray(data.flags) ? data.flags : [];
+      const reviewedCount = Object.keys(humanDecisions).length;
+
+      let html = `<h2>Karşılaştırma Sonucu</h2>`;
+
+      if (data.status === 'blocked') {
+        html += `
+          <div class="alert alert-danger">
+            <strong>⛔ İŞLEM DURDURULDU (Pause / Stop)</strong><br/>
+            ${escapeHtml(data.message)}
+          </div>
+          <div class="disclaimer-box">${escapeHtml(data.disclaimer)}</div>
+        `;
+        resultPanel.innerHTML = html;
+        return;
+      }
+
+      if (data.prompt_injection_detected) {
+        html += `
+          <div class="alert alert-danger">
+            <strong>🛡️ PROMPT INJECTION TESPİT EDİLDİ:</strong> Belgedeki yönlendirme talimatları yok sayıldı.
+          </div>
+        `;
+      }
+
+      if (data.pause_stop_recommended && !data.prompt_injection_detected) {
+        html += `
+          <div class="alert alert-warn">
+            <strong>⚠️ DİKKAT:</strong> Doğrulanamayan alıntı tespit edildi — resmi yönergeden manuel teyit edin.
+          </div>
+        `;
+      }
+
+      const stats = data.stats || {
+        total_flags: flags.length,
+        red_count: flags.filter(f => f.severity === 'red').length,
+        amber_count: flags.filter(f => f.severity === 'amber').length,
+        verified_citations: flags.filter(f => f.citation_verified).length
+      };
+
+      html += `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="num num-red">${stats.red_count}</div><div class="lbl">Kırmızı (İhlal)</div></div>
+          <div class="stat-box"><div class="num num-amber">${stats.amber_count}</div><div class="lbl">Sarı (Belirsiz)</div></div>
+          <div class="stat-box"><div class="num num-green">${stats.verified_citations}/${stats.total_flags}</div><div class="lbl">Doğrulanan Alıntı</div></div>
+          <div class="stat-box"><div class="num num-navy">${reviewedCount}/${flags.length}</div><div class="lbl">İnsan İncelemesi</div></div>
+        </div>
+      `;
+
+      html += `
+        <div class="alert ${flags.length === 0 ? 'alert-ok' : 'alert-warn'}">
+          <strong>${escapeHtml(data.file_name || 'Belge')}:</strong> ${escapeHtml(data.summary)}
+          ${data._via ? `<div style="font-size:0.74rem; margin-top:4px; opacity:0.8;">Bağlantı: ${escapeHtml(data._via)}</div>` : ''}
+        </div>
+      `;
+
+      if (flags.length === 0) {
+        html += `
+          <div class="alert alert-ok">
+            <strong>Açık bir yönerge çelişkisi bulunmadı.</strong> Ancak bu sonuç onay anlamına gelmez; kulüp başkanı ve danışmanı resmi formu kendileri doğrulamalıdır.
+          </div>
+        `;
+      } else {
+        flags.forEach((flag, idx) => {
+          const isRed = flag.severity === 'red';
+          const dec = humanDecisions[idx] || '';
+          html += `
+            <div class="flag-card ${isRed ? 'flag-red' : 'flag-amber'}">
+              <div class="flag-head">
+                <span class="article-title">${escapeHtml(flag.article)}</span>
+                <div class="badges">
+                  <span class="badge ${isRed ? 'b-red' : 'b-amber'}">${isRed ? 'KIRMIZI — Muhtemel İhlal' : 'SARI — Koordinatörlüğe Sor'}</span>
+                  <span class="badge ${flag.citation_verified ? 'b-ver' : 'b-unver'}">${flag.citation_verified ? '✓ Alıntı Doğrulandı' : '⚠ Alıntı Doğrulanamadı'}</span>
+                </div>
+              </div>
+              ${flag.quote ? `<div class="quote-box">“${escapeHtml(flag.quote)}”</div>` : ''}
+              ${flag.citation_warning ? `<div style="color:#991b1b; font-size:0.79rem; margin-bottom:6px;"><strong>Uyarı:</strong> ${escapeHtml(flag.citation_warning)}</div>` : ''}
+              <div class="flag-exp">${escapeHtml(flag.explanation)}</div>
+              <div class="hitl-bar">
+                <span class="hitl-label">İnsan Kararı:</span>
+                <button type="button" class="hitl-btn ${dec === 'accept' ? 'selected-accept' : ''}" onclick="setDecision(${idx}, 'accept')">✓ Kabul Et</button>
+                <button type="button" class="hitl-btn ${dec === 'reject' ? 'selected-reject' : ''}" onclick="setDecision(${idx}, 'reject')">✕ Reddet</button>
+                <button type="button" class="hitl-btn ${dec === 'escalate' ? 'selected-escalate' : ''}" onclick="setDecision(${idx}, 'escalate')">↗ Koordinatörlüğe Sor</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      html += `
+        <div class="disclaimer-box">
+          <strong>Zorunlu Uyarı:</strong> ${escapeHtml(data.disclaimer)}
+        </div>
+      `;
+
+      resultPanel.innerHTML = html;
+    }
+
+    async function postPdf(url, file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch(url, { method: 'POST', body: formData });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        const err = new Error(`HTTP ${res.status}: ${errTxt.slice(0, 250)}`);
+        err.status = res.status;
+        throw err;
+      }
+      return await res.json();
+    }
+
+    checkForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedFile) return;
+
+      submitBtn.disabled = true;
+      btnLabel.innerHTML = '<span class="spinner"></span> İnceleniyor...';
+      humanDecisions = {};
+
+      try {
+        const targetUrl = currentMode === 'test' ? TEST_URL : LIVE_URL;
+        const data = await postPdf(targetUrl, selectedFile);
+        data._via = currentMode === 'test' ? 'Test' : 'Canlı';
+        renderReport(data);
+      } catch (err) {
+        resultPanel.innerHTML = `
+          <h2>Bağlantı Hatası</h2>
+          <div class="alert alert-danger">
+            <strong>Servise ulaşılamadı:</strong> ${escapeHtml(err.message)}<br/><br/>
+            ${currentMode === 'test'
+              ? '<strong>Test</strong> modunda kontrol için önce n8n ekranında <strong>Execute workflow</strong> butonuna basın.'
+              : '<strong>Canlı</strong> modda kontrol için n8n akışının yayında (Active) olduğundan emin olun.'}
+          </div>
+        `;
+      } finally {
+        submitBtn.disabled = !selectedFile;
+        btnLabel.textContent = 'Belgeyi Kontrol Et';
+      }
+    });
+  </script>
+</body>
+</html>

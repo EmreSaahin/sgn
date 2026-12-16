@@ -1,0 +1,12 @@
+# ClubCheck — Güvenlik ve Gizlilik Kuralları Gereği Hariç Tutulanlar
+.env
+.env.local
+*.key
+*.pem
+n8n_data/
+.DS_Store
+__pycache__/
+*.pyc
+# Gönüllü test verileri veya mülakat notları asla repoya/AI'a yüklenmez
+interviews/
+volunteer_results/
