@@ -423,50 +423,9 @@
     }
     .empty-state h3 { color: var(--navy); margin-bottom: 8px; font-size: 1rem; }
     .empty-state p { font-size: 0.88rem; max-width: 460px; margin: 0 auto; }
-
-    /* Geçmiş paneli */
-    .history { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .history-head h3 { font-size: 0.92rem; color: var(--navy); }
-    .history-clear {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: none;
-      border: none;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .history-clear:hover { color: var(--red); }
-    #historyList { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
-    .history-item {
-      text-align: left;
-      width: 100%;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      cursor: pointer;
-      font: inherit;
-      color: inherit;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .history-item:hover { border-color: var(--teal); background: #fff; }
-    .history-item.active { border-color: var(--teal); background: var(--teal-soft); }
-    .h-name {
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .h-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
-    .h-status.h-red { color: var(--red); font-weight: 600; }
-    .h-status.h-amber { color: var(--amber); font-weight: 600; }
-    .h-status.h-green { color: var(--green); font-weight: 600; }
-    .h-review.done { color: var(--green); font-weight: 600; }
-    .history-empty { font-size: 0.8rem; color: var(--muted); padding: 6px 0; }
-    .history-note { font-size: 0.7rem; color: var(--muted); margin-top: 8px; }
   </style>
+  <link rel="stylesheet" href="history.css" />
+  <link rel="stylesheet" href="chat.css" />
 </head>
 <body>
   <header>
@@ -640,114 +599,10 @@
       updateHistoryDecisions();
     }
 
-    // ---------- Geçmiş (localStorage) ----------
-    const HISTORY_KEY = 'clubcheck_history';
-    const HISTORY_LIMIT = 20;
-    let currentHistoryId = null;
-
-    function loadHistory() {
-      try {
-        const list = JSON.parse(localStorage.getItem(HISTORY_KEY));
-        return Array.isArray(list) ? list : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveHistory(list) {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_LIMIT)));
-      renderHistory();
-    }
-
-    function addToHistory(report) {
-      const entry = {
-        id: Date.now().toString(36),
-        savedAt: new Date().toISOString(),
-        report,
-        decisions: {}
-      };
-      currentHistoryId = entry.id;
-      saveHistory([entry, ...loadHistory()]);
-    }
-
-    function updateHistoryDecisions() {
-      if (!currentHistoryId) return;
-      const list = loadHistory();
-      const entry = list.find(e => e.id === currentHistoryId);
-      if (!entry) return;
-      entry.decisions = { ...humanDecisions };
-      saveHistory(list);
-    }
-
-    function openHistory(id) {
-      const entry = loadHistory().find(e => e.id === id);
-      if (!entry) return;
-      currentHistoryId = id;
-      humanDecisions = { ...entry.decisions };
-      renderReport(entry.report);
-      renderHistory();
-      resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function clearHistory() {
-      if (!confirm('Tüm geçmiş kontroller ve kararlar silinsin mi?')) return;
-      localStorage.removeItem(HISTORY_KEY);
-      currentHistoryId = null;
-      renderHistory();
-    }
-
-    function historyStatus(entry) {
-      const r = entry.report || {};
-      if (r.status === 'blocked') return { cls: 'h-red', text: '⛔ Durduruldu' };
-      const flags = Array.isArray(r.flags) ? r.flags : [];
-      if (flags.length === 0) return { cls: 'h-green', text: '🟢 Temiz' };
-      const red = flags.filter(f => f.severity === 'red').length;
-      const amber = flags.length - red;
-      const parts = [];
-      if (red) parts.push(`🔴 ${red}`);
-      if (amber) parts.push(`🟡 ${amber}`);
-      return { cls: red ? 'h-red' : 'h-amber', text: parts.join(' ') + ' bayrak' };
-    }
-
-    function renderHistory() {
-      const box = document.getElementById('historyList');
-      const list = loadHistory();
-      document.getElementById('historyClear').style.display = list.length ? 'inline-block' : 'none';
-
-      if (list.length === 0) {
-        box.innerHTML = '<div class="history-empty">Henüz kontrol yapılmadı.</div>';
-        return;
-      }
-
-      box.innerHTML = list.map(entry => {
-        const r = entry.report || {};
-        const flagCount = Array.isArray(r.flags) ? r.flags.length : 0;
-        const decided = Object.keys(entry.decisions || {}).length;
-        const st = historyStatus(entry);
-        const date = new Date(entry.savedAt).toLocaleString('tr-TR', {
-          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-        });
-        const review = r.status === 'blocked' || flagCount === 0
-          ? ''
-          : `<span class="h-review ${decided === flagCount ? 'done' : ''}">✓ ${decided}/${flagCount} karar</span>`;
-        return `
-          <button type="button" class="history-item ${entry.id === currentHistoryId ? 'active' : ''}" onclick="openHistory('${entry.id}')">
-            <div class="h-name">📄 ${escapeHtml(r.file_name || 'Belge')}</div>
-            <div class="h-meta">
-              <span>${date}</span>
-              <span class="h-status ${st.cls}">${st.text}</span>
-              ${review}
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    renderHistory();
-    // ---------- /Geçmiş ----------
 
     function renderReport(data) {
       lastReport = data;
+      if (typeof updateChatContext === 'function') updateChatContext(); // sohbet panelindeki rapor kutusu
       const flags = Array.isArray(data.flags) ? data.flags : [];
       const reviewedCount = Object.keys(humanDecisions).length;
 
@@ -889,5 +744,36 @@
       }
     });
   </script>
+  <script src="history.js"></script>
+
+  <!-- ---------- Yönerge Asistanı (chatbot) ---------- -->
+  <button type="button" class="chat-fab" id="chatFab" onclick="toggleChat()" title="Yönerge Asistanı">💬</button>
+
+  <div class="chat-panel" id="chatPanel" hidden>
+    <div class="chat-head">
+      <div>
+        <strong>Yönerge Asistanı</strong>
+        <span>AGÜ Öğrenci Kulüpleri Yönergesi'ne dayanır</span>
+      </div>
+      <div class="chat-head-actions">
+        <button type="button" onclick="clearChat()" title="Sohbeti temizle">🗑</button>
+        <button type="button" onclick="toggleChat()" title="Kapat">✕</button>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-suggestions" id="chatSuggestions"></div>
+    <label class="chat-context" id="chatContext" hidden>
+      <input type="checkbox" id="chatUseReport" />
+      <span id="chatContextText"></span>
+    </label>
+    <form class="chat-input" id="chatForm">
+      <input type="text" id="chatText" maxlength="1000" placeholder="Yönergeyle ilgili bir soru yazın..." autocomplete="off" />
+      <button type="submit" id="chatSend">Gönder</button>
+    </form>
+    <div class="chat-note">Kişisel veri (TC, telefon, e-posta) yazmayın. Cevaplar resmi onay yerine geçmez.</div>
+  </div>
+
+  <script src="chat.js"></script>
+  <!-- ---------- /Yönerge Asistanı ---------- -->
 </body>
 </html>

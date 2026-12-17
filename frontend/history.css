@@ -1,0 +1,42 @@
+/* Geçmiş paneli: son 20 kontrol, tarayıcıda (localStorage) saklanır */
+.history { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.history-head h3 { font-size: 0.92rem; color: var(--navy); }
+.history-clear {
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.history-clear:hover { color: var(--red); }
+#historyList { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+.history-item {
+  text-align: left;
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.history-item:hover { border-color: var(--teal); background: #fff; }
+.history-item.active { border-color: var(--teal); background: var(--teal-soft); }
+.h-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+.h-status.h-red { color: var(--red); font-weight: 600; }
+.h-status.h-amber { color: var(--amber); font-weight: 600; }
+.h-status.h-green { color: var(--green); font-weight: 600; }
+.h-review.done { color: var(--green); font-weight: 600; }
+.history-empty { font-size: 0.8rem; color: var(--muted); padding: 6px 0; }
+.history-note { font-size: 0.7rem; color: var(--muted); margin-top: 8px; }

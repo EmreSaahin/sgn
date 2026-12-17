@@ -13,6 +13,7 @@ Bu proje, **SGN 210** dersi kapsamında Abdullah Gül Üniversitesi (AGÜ) **Ö�
   5. `Alinti Dogrulayici ve Birlestirici` (Gemini'nin yazdığı alıntının resmi yönergede birebir geçip geçmediğini doğrulama)
   6. `Respond to Webhook` (Frontend'e JSON + zorunlu *"onay değildir"* uyarısı)
 - `frontend/index.html` — PDF sürükle-bırak yükleme, opsiyonel sabit şablon alanları, Kırmızı/Sarı bayrak kartları ve insan kararı (**Kabul Et / Reddet / Koordinatörlüğe Sor**) arayüzü
+- `backend/` — FastAPI servisi (`:8000`). `POST /api/chat`: **Yönerge Asistanı** chatbot'u. Mesajda kişisel veri varsa Gemini'ye göndermeden durdurur, yönergenin tamamını bağlam olarak verir ve modelin yazdığı her alıntıyı yönergede birebir doğrular (n8n'deki PII ve alıntı doğrulayıcı ile aynı kurallar). `GET /api/health`: durum kontrolü.
 - `data/agu_yonerge_clean.txt` — Resmi AGÜ Öğrenci Kulüpleri Yönergesi'nden çıkarılmış temiz UTF-8 metin (`/home/node/.n8n-files:ro` olarak n8n'e bağlanır)
 - `data/source_checklist.md` — Resmi kaynak doğrulama kaydı (URL, tarih, SHA-256)
 - `data/sample_synthetic_plan.pdf` ve `data/scenarios/` — Sistemi hemen denemek için sentetik test etkinlik planı PDF'leri ve cevap anahtarı
@@ -39,6 +40,30 @@ docker compose up -d
 2. `data/sample_synthetic_plan.pdf` dosyasını sürükleyip bırakın.
 3. **Ön Kontrol Başlat (n8n → Gemini)** butonuna basın.
 4. Gelen Kırmızı/Sarı bayrakları ve alıntı doğrulama rozetlerini inceleyip insan kararını işaretleyin.
+
+### 4. Yönerge Asistanı (Chatbot)
+1. `.env.example` dosyasını `.env` adıyla kopyalayın ve `GEMINI_API_KEY=` satırına Gemini anahtarınızı yazın. *(`.env` git'e gönderilmez.)*
+   > **Anahtar hakkında:** Anahtar https://aistudio.google.com/apikey adresinden ücretsiz alınır. Herkes kendi anahtarını kullanır, anahtar kimseyle paylaşılmaz; paylaşılırsa ücretsiz kota da ortak harcanır. Anahtar iki ayrı yere girilir: n8n arayüzüne (bölüm 2, PDF kontrolü için) ve `.env` dosyasına (chatbot için). İkisine de aynı anahtarı yazabilirsiniz.
+2. Backend'i yeniden başlatın: `docker compose up -d --build backend`
+3. http://localhost:8000/api/health adresinde `"gemini_key_configured": true` görünmeli.
+4. Frontend'de sağ alttaki 💬 düğmesiyle asistanı açın. Ekranda bir kontrol raporu açıksa **"Açık raporu bağlama ekle"** seçeneğiyle o rapordaki bayraklar hakkında da soru sorabilirsiniz.
+
+### 5. Testler
+Testler backend container'ı içinde çalışır; bilgisayarda Python kurulu olması gerekmez.
+
+```bash
+# Mantık testleri (Gemini'ye gitmez, birkaç saniye sürer): kişisel veri, alıntı ve madde
+# doğrulama, Gemini yoğun/takılı/RECITATION durumlarında tekrar deneme ve yedek modele geçiş
+docker compose exec backend pytest -q
+
+# Gerçek Gemini ile ~50 senaryo (yönerge soruları, konu dışı, prompt injection, onay talebi,
+# kişisel veri, rapor bağlamı, geçersiz girdi). Gemini kotası harcar, 2-3 dakika sürer.
+docker compose exec backend python tests/live_eval.py --verbose
+```
+
+> Not: Servisler yalnızca bu bilgisayardan (`127.0.0.1`) erişilebilir; aynı ağdaki başka cihazlar erişemez.
+
+Kişisel veri ve alıntı doğrulama kuralları backend'de `/api/check-pii` ve `/api/verify-citations` uç noktalarıyla da sunulur. n8n'in bunları kullanması için: [docs/n8n-backend-entegrasyonu.md](docs/n8n-backend-entegrasyonu.md)
 
 ---
 
