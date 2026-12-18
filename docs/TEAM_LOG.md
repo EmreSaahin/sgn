@@ -10,4 +10,5 @@ Bireysel katkı notu bu günlükten ve commit geçmişinden okunur.
 | 2026-12-18 | Onur Sel | Round 1 görev dağılımı (4 iş paketi, brief bölümleri kişilere bağlandı) | Herkes ayrı dosyalarda ve kendi dalında çalışsın | Claude (taslak) | Dağılımı ödevdeki teslim listesi ve puanlama tablosuyla karşılaştırdım |
 |  | Emre Şahin |  |  |  |  |
 |  | Yusuf Serhat Pamuk |  |  |  |  |
-|  | Servet Kara |  |  |  |  |
+| 2026-12-16 | Servet Kara | Geçmiş Kontroller paneli (`frontend/index.html`, commit 4ad70f9) | Geçmiş ve kararlar yalnızca tarayıcıda saklansın, sunucuya gitmesin | Claude Code (kod yazımı) | Sayfa yenilenince geçmişin ve kararların kaybolmadığını kontrol ettim |
+| 2026-12-17 | Servet Kara | Yönerge Asistanı chatbot'u + FastAPI backend ve testleri (`backend/`, `frontend/chat.js`, commit c697e62) | Sohbet ayrı FastAPI servisinde çalışsın; yönergenin tamamı bağlam olsun (RAG yerine); kişisel veri Gemini'ye gitmeden engellensin; alıntılar yönergeden doğrulansın | Claude Code (kod ve testler); Gemini (chatbot modeli) | Chatbot'u tarayıcıda denedim, bulduğum hataları düzelttirdim; sohbeti farklı senaryolarla (konu dışı, prompt injection, kişisel veri vb.) ve 4 senaryo PDF'ini cevap anahtarıyla denettim |
