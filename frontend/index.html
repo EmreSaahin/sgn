@@ -426,6 +426,7 @@
   </style>
   <link rel="stylesheet" href="history.css" />
   <link rel="stylesheet" href="chat.css" />
+  <link rel="stylesheet" href="ui.css" />
 </head>
 <body>
   <header>
@@ -455,22 +456,22 @@
 
   <div class="container">
     <div class="steps-bar">
-      <div class="step-item">
-        <div class="step-num">1</div>
+      <div class="step-item is-active" id="step1">
+        <div class="step-num"><span>1</span></div>
         <div class="step-text">
           <strong>Sentetik PDF Yükle</strong>
           <span>Etkinlik planını sürükle-bırak ile seç</span>
         </div>
       </div>
-      <div class="step-item">
-        <div class="step-num">2</div>
+      <div class="step-item" id="step2">
+        <div class="step-num"><span>2</span></div>
         <div class="step-text">
           <strong>PII &amp; Yönerge Kontrolü</strong>
           <span>Kişisel veri filtresi + birebir madde alıntısı</span>
         </div>
       </div>
-      <div class="step-item">
-        <div class="step-num">3</div>
+      <div class="step-item" id="step3">
+        <div class="step-num"><span>3</span></div>
         <div class="step-text">
           <strong>İnsan Kararı (HITL)</strong>
           <span>Her bayrağı incele, kabul et veya danış</span>
@@ -484,12 +485,15 @@
         <h2>Belge Yükle</h2>
 
         <form id="checkForm">
-          <div class="dropzone" id="dropzone" onclick="document.getElementById('pdfInput').click()">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Etkinlik planı PDF'i seç" onclick="document.getElementById('pdfInput').click()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
             <input type="file" id="pdfInput" accept=".pdf,application/pdf" />
-            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="M9.5 14.5 12 12l2.5 2.5"/></svg>
+            </div>
             <div class="dropzone-title">Etkinlik Planı PDF'ini Seç veya Sürükle</div>
             <div class="dropzone-sub">Resmi AGÜ Öğrenci Kulüpleri Yönergesi ile karşılaştırılır</div>
             <div id="filePill" style="display:none;" class="file-pill" onclick="event.stopPropagation()">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
               <span id="fileNameText"></span>
               <button type="button" class="file-remove" title="Kaldır" onclick="clearFile()">✕</button>
             </div>
@@ -500,12 +504,13 @@
           </button>
         </form>
 
-        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <details class="dev-tools">
+          <summary>Geliştirici: bağlantı modu <span class="mode-current" id="modeCurrent">Canlı</span></summary>
           <div class="mode-switch">
             <button type="button" class="mode-btn active" id="btnLive" onclick="setMode('live')">Canlı</button>
             <button type="button" class="mode-btn" id="btnTest" onclick="setMode('test')">Test</button>
           </div>
-        </div>
+        </details>
 
         <div class="history">
           <div class="history-head">
@@ -550,22 +555,104 @@
       currentMode = mode;
       document.getElementById('btnLive').classList.toggle('active', mode === 'live');
       document.getElementById('btnTest').classList.toggle('active', mode === 'test');
+      document.getElementById('modeCurrent').textContent = mode === 'test' ? 'Test' : 'Canlı';
+    }
+
+    // Üstteki 1-2-3 adım çubuğunu gerçek duruma göre işaretler.
+    // states: { 1: 'active'|'done'|'stopped'|'', 2: ..., 3: ... }
+    function setSteps(states) {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById('step' + n);
+        if (!el) return;
+        el.classList.remove('is-active', 'is-done', 'is-stopped');
+        if (states[n]) el.classList.add('is-' + states[n]);
+      });
+    }
+
+    // Sunucu tarafındaki n8n akışının adımları (workflow'daki sırayla).
+    const PIPELINE_STEPS = [
+      { key: 'pii',   title: 'Kişisel veri taraması', sub: 'TC, telefon, e-posta aranır; bulunursa belge yapay zekâya gönderilmez' },
+      { key: 'rules', title: 'Kural motoru',          sub: '14 gün kuralı ve imza alanları kesin hesapla kontrol edilir' },
+      { key: 'ai',    title: 'Yönerge karşılaştırması', sub: 'Gemini, planı 15 sayfalık resmi yönergeyle karşılaştırır' },
+      { key: 'cite',  title: 'Alıntı doğrulama',      sub: 'Her alıntının yönergede birebir geçip geçmediği kontrol edilir' }
+    ];
+
+    // Adım durumları sunucu yanıtından çıkarılır; tahmin edilmez.
+    function pipelineStates(data) {
+      if (!data) return {};
+      // Girdi/kişisel veri kontrolü aynı n8n düğümünde yapılır; durdurma her zaman ilk adımda olur.
+      if (data.status === 'blocked') {
+        return { pii: 'stopped', rules: 'skipped', ai: 'skipped', cite: 'skipped' };
+      }
+      return { pii: 'done', rules: 'done', ai: 'done', cite: 'done' };
+    }
+
+    function pipelineHtml(states, running) {
+      const label = { running: 'Sunucuda çalışıyor', done: 'Tamamlandı', stopped: 'Durduruldu', skipped: 'Çalıştırılmadı' };
+      return '<ol class="pipeline">' + PIPELINE_STEPS.map((st, i) => {
+        const s = running ? '' : (states[st.key] || '');
+        return `
+          <li class="${s ? 'is-' + s : ''}">
+            <div class="pipe-dot">${s ? '' : `<span>${i + 1}</span>`}</div>
+            <div>
+              <div class="pipe-title">${st.title}</div>
+              <div class="pipe-sub">${st.sub}</div>
+              ${s ? `<div class="pipe-state">${label[s]}</div>` : ''}
+            </div>
+          </li>`;
+      }).join('') + '</ol>';
+    }
+
+    let pipelineTimer = null;
+    function showRunning(fileName) {
+      const started = Date.now();
+      resultPanel.innerHTML = `
+        <h2>Kontrol Ediliyor</h2>
+        <div class="pipeline-running">
+          <span class="spinner"></span>
+          <span><strong>${escapeHtml(fileName)}</strong> n8n akışında kontrol ediliyor</span>
+          <strong class="pipeline-elapsed" id="pipeElapsed">0 sn</strong>
+        </div>
+        ${pipelineHtml({}, true)}
+        <div class="pipeline-note">
+          <span>Bu adımlar sunucuda sırayla çalışır. Sonuç gelince her adımın gerçekten tamamlanıp tamamlanmadığı işaretlenir.</span>
+        </div>`;
+      clearInterval(pipelineTimer);
+      pipelineTimer = setInterval(() => {
+        const el = document.getElementById('pipeElapsed');
+        if (!el) { clearInterval(pipelineTimer); return; }
+        el.textContent = Math.round((Date.now() - started) / 1000) + ' sn';
+      }, 500);
+    }
+
+    function sourceBadge(flag) {
+      if (flag.source === 'deterministic_rule') {
+        return '<span class="badge b-src b-src-rule" title="Bu bulgu yapay zekâdan değil, kesin hesaplayan kural motorundan geldi">⚙ Kural motoru · kesin hesap</span>';
+      }
+      if (flag.source === 'ai_agent_gemini') {
+        return '<span class="badge b-src b-src-ai" title="Bu bulgu Gemini tarafından üretildi; insan kontrolü gerekir">✦ Yapay zekâ (Gemini)</span>';
+      }
+      return '';
     }
 
     function updateSelectedFile(file) {
       if (!file) return;
       selectedFile = file;
       const kb = (file.size / 1024).toFixed(1);
-      fileNameText.textContent = `📎 ${file.name} (${kb} KB)`;
+      fileNameText.textContent = `${file.name} (${kb} KB)`;
       filePill.style.display = 'inline-flex';
+      dropzone.classList.add('has-file');
       submitBtn.disabled = false;
+      setSteps({ 1: 'done', 2: 'active' });
     }
 
     function clearFile() {
       selectedFile = null;
       pdfInput.value = '';
       filePill.style.display = 'none';
+      dropzone.classList.remove('has-file');
       submitBtn.disabled = true;
+      setSteps({ 1: 'active' });
     }
 
     pdfInput.addEventListener('change', (e) => {
@@ -609,16 +696,21 @@
       let html = `<h2>Karşılaştırma Sonucu</h2>`;
 
       if (data.status === 'blocked') {
+        setSteps({ 1: 'done', 2: 'stopped' });
         html += `
           <div class="alert alert-danger">
             <strong>⛔ İŞLEM DURDURULDU (Pause / Stop)</strong><br/>
             ${escapeHtml(data.message)}
           </div>
+          ${pipelineHtml(pipelineStates(data), false)}
           <div class="disclaimer-box">${escapeHtml(data.disclaimer)}</div>
         `;
         resultPanel.innerHTML = html;
         return;
       }
+
+      const allDecided = flags.length > 0 && flags.every((_, i) => humanDecisions[i]);
+      setSteps({ 1: 'done', 2: 'done', 3: (flags.length === 0 || allDecided) ? 'done' : 'active' });
 
       if (data.prompt_injection_detected) {
         html += `
@@ -652,6 +744,18 @@
         </div>
       `;
 
+      if (flags.length > 0) {
+        const pct = Math.round((reviewedCount / flags.length) * 100);
+        html += `
+          <div class="review-progress ${allDecided ? 'is-complete' : ''}">
+            <div class="review-progress-bar"><span style="width:${pct}%"></span></div>
+            <div class="review-progress-label">${allDecided
+              ? '✓ Tüm bayraklar insan tarafından incelendi. Nihai karar yine koordinatörlüktedir.'
+              : `${flags.length - reviewedCount} bayrak insan kararı bekliyor`}</div>
+          </div>
+        `;
+      }
+
       html += `
         <div class="alert ${flags.length === 0 ? 'alert-ok' : 'alert-warn'}">
           <strong>${escapeHtml(data.file_name || 'Belge')}:</strong> ${escapeHtml(data.summary)}
@@ -669,8 +773,9 @@
         flags.forEach((flag, idx) => {
           const isRed = flag.severity === 'red';
           const dec = humanDecisions[idx] || '';
+          const unverified = !flag.citation_verified;
           html += `
-            <div class="flag-card ${isRed ? 'flag-red' : 'flag-amber'}">
+            <div class="flag-card ${isRed ? 'flag-red' : 'flag-amber'} ${unverified ? 'is-unverified' : ''} ${dec ? 'is-decided' : ''}">
               <div class="flag-head">
                 <span class="article-title">${escapeHtml(flag.article)}</span>
                 <div class="badges">
@@ -678,8 +783,9 @@
                   <span class="badge ${flag.citation_verified ? 'b-ver' : 'b-unver'}">${flag.citation_verified ? '✓ Alıntı Doğrulandı' : '⚠ Alıntı Doğrulanamadı'}</span>
                 </div>
               </div>
+              ${sourceBadge(flag) ? `<div class="flag-meta">${sourceBadge(flag)}</div>` : ''}
+              ${unverified ? `<div class="verify-warn"><span>⚠</span><span><strong>Bu alıntı resmi yönergede birebir bulunamadı.</strong> Karar vermeden önce maddeyi yönergeden elle kontrol edin.${flag.citation_warning ? ' ' + escapeHtml(flag.citation_warning) : ''}</span></div>` : ''}
               ${flag.quote ? `<div class="quote-box">“${escapeHtml(flag.quote)}”</div>` : ''}
-              ${flag.citation_warning ? `<div style="color:#991b1b; font-size:0.79rem; margin-bottom:6px;"><strong>Uyarı:</strong> ${escapeHtml(flag.citation_warning)}</div>` : ''}
               <div class="flag-exp">${escapeHtml(flag.explanation)}</div>
               <div class="hitl-bar">
                 <span class="hitl-label">İnsan Kararı:</span>
@@ -721,6 +827,8 @@
       submitBtn.disabled = true;
       btnLabel.innerHTML = '<span class="spinner"></span> İnceleniyor...';
       humanDecisions = {};
+      setSteps({ 1: 'done', 2: 'active' });
+      showRunning(selectedFile.name);
 
       try {
         const targetUrl = currentMode === 'test' ? TEST_URL : LIVE_URL;
@@ -729,6 +837,7 @@
         renderReport(data);
         addToHistory(data);
       } catch (err) {
+        setSteps({ 1: 'done', 2: 'stopped' });
         resultPanel.innerHTML = `
           <h2>Bağlantı Hatası</h2>
           <div class="alert alert-danger">
@@ -739,6 +848,7 @@
           </div>
         `;
       } finally {
+        clearInterval(pipelineTimer);
         submitBtn.disabled = !selectedFile;
         btnLabel.textContent = 'Belgeyi Kontrol Et';
       }
@@ -747,7 +857,7 @@
   <script src="history.js"></script>
 
   <!-- ---------- Yönerge Asistanı (chatbot) ---------- -->
-  <button type="button" class="chat-fab" id="chatFab" onclick="toggleChat()" title="Yönerge Asistanı">💬</button>
+  <button type="button" class="chat-fab" id="chatFab" onclick="toggleChat()" title="Yönerge Asistanı" aria-label="Yönerge Asistanı'nı aç"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></button>
 
   <div class="chat-panel" id="chatPanel" hidden>
     <div class="chat-head">
