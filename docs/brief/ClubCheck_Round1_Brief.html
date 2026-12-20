@@ -39,10 +39,10 @@
   <p>A human-supervised assistant that pre-checks synthetic club event plans against AGU's public Student Clubs Regulation</p>
 </header>
 <div class="meta">
-  <span><b>Team:</b> Onur Sel, Servet Kara, Yusuf Serhat Pamuk, Emre Şahin (Computer Engineering)</span>
+  <span><b>Group 6:</b> Onur Sel, Servet Kara, Yusuf Serhat Pamuk, Emre Şahin (Computer Engineering)</span>
   <span><b>Date:</b> 20 December 2026</span>
   <span><b>Prototype:</b> <a href="https://github.com/EmreSaahin/sgn/tree/dev">github.com/EmreSaahin/sgn</a> (branch <code>dev</code>)</span>
-  <span><b>Walkthrough:</b> [video link]</span>
+  <span><b>Walkthrough:</b> <a href="https://youtu.be/W_O1UvQgDvA">youtu.be/W_O1UvQgDvA</a> (2:21)</span>
 </div>
 
 <h2>1. Problem and user</h2>
@@ -66,7 +66,7 @@
 <h2>3. Prototype and data/tool plan</h2>
 <div class="flow">
   <div class="ai"><b>1. Upload</b><br>Synthetic plan PDF in the web UI</div>
-  <div class="ai"><b>2. Guardrail</b><br>Personal-data stop; date and signature rules in code</div>
+  <div class="ai"><b>2. Guardrail</b><br>Personal-data stop; date and signature rules in code (from optional form fields)</div>
   <div class="ai"><b>3. AI check</b><br>Gemini compares the plan with the full regulation</div>
   <div class="ai"><b>4. Citation check</b><br>Each quote verified word-for-word</div>
   <div class="hu"><b>5. Human review</b><br>Accept / Reject / Ask Coordinator per flag</div>
@@ -107,7 +107,7 @@
   <tr><td>Same flag set in all 3 runs</td><td>≥ 85%</td><td><b>4/8 (50%): not met</b></td></tr>
 </table>
 <p><b>Failure cases observed.</b> (1) Scenario 5, run 2: Gemini added an extra article whose quote did not exist in the regulation; the citation verifier marked it unverified and raised a pause/stop warning. (2) The model sometimes splits one violation into two related articles, so flag counts vary between runs (S1: 5/4/6). (3) Scanned PDFs without a text layer are stopped as empty input; OCR is out of scope. (4) During development the chatbot used an open report the user had not added as context; it was fixed before release.</p>
-<p><b>Limits of this evidence.</b> The test set is small and written by the team; results do not generalize beyond it. Scoring was automated: the independent human scoring and the paper-checklist baseline from our proposal have not been done yet.</p>
+<p><b>Limits of this evidence.</b> The test set is small and written by the team; results do not generalize beyond it. Scoring was automated: the independent human scoring and the paper-checklist baseline from our proposal have not been done yet. The 24 runs sent only the PDF, so all their flags came from Gemini; the rule engine runs when the form dates or signatures are entered and was checked live on Scenario 4 (8(2)(f) from the rule engine, 17(5) from Gemini).</p>
 <p><b>Human-review points.</b> (1) Any personal data or unverified citation pauses the result for a human. (2) Every red flag needs the president's Accept or Reject after reading the quote. (3) Amber flags go to "Ask Coordinator". (4) Zero flags always carries the notice that it is not an approval; signing and submitting stay with the president and advisor.</p>
 <p><b>Round 2.</b> 20+ scenarios (13/14/15-day boundary dates, fake ID/IBAN plans, more injection variants, mixed plans), an automated precision/recall scorer, independent human scoring, the interviews, and a rule-only vs. Gemini-only vs. hybrid comparison.</p>
 
@@ -115,12 +115,12 @@
 <table>
   <tr><th style="width:17%">Member</th><th>Round 1 work (evidence in <code>docs/TEAM_LOG.md</code> and commits)</th></tr>
   <tr><td>Emre Şahin</td><td>First working prototype: n8n workflow, Docker setup, clean regulation text, first 4 scenarios; personal-data guardrail with ID checksum and IBAN check, fake-data test PDF; Gemini error branch.</td></tr>
-  <tr><td>Onur Sel</td><td>Proposal and charter; Round 1 task split; UI polish (live progress steps, flag source badge); walkthrough video.</td></tr>
+  <tr><td>Onur Sel</td><td>Proposal and charter; Round 1 task split; UI polish (live progress steps, flag source badge); form fields that feed the rule engine; walkthrough video.</td></tr>
   <tr><td>Yusuf Serhat Pamuk</td><td><code>dev</code> branch setup and UI guide; scenarios 5–8, verified answer key, 8×3 evaluation runner, results and Round 2 test plan.</td></tr>
   <tr><td>Servet Kara</td><td>History panel; Regulation Assistant (FastAPI backend, chatbot UI, tests and live evaluation); merging team branches into <code>dev</code>; this brief.</td></tr>
 </table>
 <p><b>Process.</b> Each member works on separate files, mostly in an own branch, and merges into <code>dev</code>; everyone logs each working day (work, decision, AI tool, own check) in the team log.</p>
-<p><b>AI use.</b> Claude / Claude Code (Onur, Servet): drafting documents, writing code and tests. Antigravity with Gemini (Emre, Yusuf): workflow code, synthetic PDFs, evaluation runner. Gemini models are also part of the product. This brief was assembled with Claude Code from the team's own sections and repository files. <b>Human checks:</b> article numbers and quotes compared with the official regulation; every number in Section 4 taken from the result files in the repository (<code>eval/</code>); the final text is shared with all members for review before submission. AI output is never presented as evidence without these checks, and AI is not listed as an author.</p>
+<p><b>AI use.</b> Claude / Claude Code (Onur, Servet): drafting documents, writing code and tests, recording and editing the walkthrough (narrated by Onur). Antigravity with Gemini (Emre, Yusuf): workflow code, synthetic PDFs, evaluation runner. Gemini models are also part of the product. This brief was assembled with Claude Code from the team's own sections and repository files. <b>Human checks:</b> article numbers and quotes compared with the official regulation; every number in Section 4 taken from the result files in the repository (<code>eval/</code>); the final text is shared with all members for review before submission. AI output is never presented as evidence without these checks, and AI is not listed as an author.</p>
 
 </body>
 </html>

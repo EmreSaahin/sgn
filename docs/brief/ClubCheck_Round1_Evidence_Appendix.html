@@ -146,5 +146,18 @@ docker compose exec backend python tests/live_eval.py --verbose   # chatbot live
   <figcaption><b>D5. Scenario 9, personal data.</b> The check stops at the first step (ID number and IBAN found); the rule engine, Gemini and citation steps are marked "not run".</figcaption>
 </figure>
 
+<figure>
+  <img src="../../eval/screenshots/s4_rule_engine.jpg" alt="Scenario 4 with form dates: one rule-engine flag and one Gemini flag">
+  <figcaption><b>D6. Scenario 4 with form dates, both sources.</b> With the two dates entered in the form, 8(2)(f) comes from the rule engine (5 days, exact calculation) and 17(5) from Gemini.</figcaption>
+</figure>
+<figure>
+  <img src="../../eval/screenshots/n8n_gemini_path.jpg" alt="n8n execution that passed through Gemini">
+  <figcaption><b>D7. n8n execution, normal path.</b> Scenario 4 passes the guardrail, Gemini and the citation check (green = executed).</figcaption>
+</figure>
+<figure>
+  <img src="../../eval/screenshots/n8n_stop_path.jpg" alt="n8n execution that took the stop branch">
+  <figcaption><b>D8. n8n execution, stop branch.</b> Scenario 9 takes the stop branch; the Gemini node was not executed.</figcaption>
+</figure>
+
 </body>
 </html>
