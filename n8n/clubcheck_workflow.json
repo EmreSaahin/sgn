@@ -159,7 +159,8 @@
       ],
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 3000
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -212,6 +213,43 @@
       "position": [
         840,
         360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prep = $('PII Guardrail + Deterministik Kontrol').first().json || {};\nconst item = ($input.first() && $input.first().json) ? $input.first().json : {};\nconst errObj = item.error || item;\nconst rawErr = [\n  typeof errObj === 'string' ? errObj : '',\n  errObj && errObj.message ? errObj.message : '',\n  errObj && errObj.description ? errObj.description : '',\n  errObj && errObj.httpCode ? String(errObj.httpCode) : ''\n].filter(Boolean).join(' ').toLowerCase();\n\nlet errorType = 'ai_service_error';\nlet userMessage = 'Yapay zekâ analizi (Gemini) beklenmeyen bir hata nedeniyle tamamlanamadı. Güvenlik gereği işlem durduruldu; lütfen tekrar deneyin veya resmi yönergeden manuel kontrol yapın.';\n\nif (/503|unavailable|overloaded|high demand/.test(rawErr)) {\n  errorType = 'service_unavailable';\n  userMessage = 'Yapay zekâ servisi (Gemini) şu an yoğun olduğu için yanıt veremedi (503). 3 otomatik deneme başarısız oldu; lütfen 1-2 dakika sonra tekrar deneyin veya resmi yönergeden manuel kontrol yapın.';\n} else if (/429|quota|rate limit|resource_exhausted/.test(rawErr)) {\n  errorType = 'rate_limit';\n  userMessage = 'Yapay zekâ servisinin (Gemini) istek kotası geçici olarak doldu (429). Lütfen birkaç dakika bekleyip tekrar deneyin veya resmi yönergeden manuel kontrol yapın.';\n} else if (/401|403|api key|credential|unauthorized|forbidden/.test(rawErr)) {\n  errorType = 'auth_error';\n  userMessage = 'Yapay zekâ servisi kimlik doğrulaması başarısız oldu. Lütfen n8n içindeki Google Gemini API credential ayarını kontrol edin.';\n} else if (/404|not found|no longer available/.test(rawErr)) {\n  errorType = 'model_unavailable';\n  userMessage = 'Seçili Gemini modeli şu an erişilebilir değil (404). Lütfen n8n Google Gemini Chat Model düğümündeki model adını kontrol edin.';\n} else if (/timeout|timed out|etimedout|econnreset|enotfound|network/.test(rawErr)) {\n  errorType = 'timeout';\n  userMessage = 'Yapay zekâ servisine (Gemini) bağlanılırken zaman aşımı veya ağ hatası oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyin.';\n}\n\nreturn [{\n  json: {\n    status: 'error',\n    reason: 'gemini_error',\n    error_type: errorType,\n    file_name: prep.file_name || 'yuklenen_plan.pdf',\n    checked_at: prep.checked_at || new Date().toISOString(),\n    message: userMessage,\n    flags: Array.isArray(prep.deterministic_flags) ? prep.deterministic_flags : [],\n    pause_stop_recommended: true,\n    disclaimer: 'UYARI: Yapay zekâ servisi yanıt veremediği için ön kontrol tamamlanamadı. Bu sonuç kesinlikle etkinlik onayı anlamına gelmez; manuel yönerge kontrolü gereklidir.'\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Gemini Hata Mesaji Hazirla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        580,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 503,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "Respond to Webhook (AI Hatasi)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        840,
+        580
       ]
     }
   ],
@@ -305,6 +343,24 @@
         [
           {
             "node": "Alinti Dogrulayici ve Birlestirici",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini Hata Mesaji Hazirla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Hata Mesaji Hazirla": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook (AI Hatasi)",
             "type": "main",
             "index": 0
           }
