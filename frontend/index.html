@@ -600,6 +600,9 @@
       if (data.status === 'blocked') {
         return { pii: 'stopped', rules: 'skipped', ai: 'skipped', cite: 'skipped' };
       }
+      if (data.status === 'error') {
+        return { pii: 'done', rules: 'done', ai: 'stopped', cite: 'skipped' };
+      }
       return { pii: 'done', rules: 'done', ai: 'done', cite: 'done' };
     }
 
@@ -704,6 +707,23 @@
 
 
     function renderReport(data) {
+      if (data.status === 'error') {
+        lastReport = null;
+        if (typeof updateChatContext === 'function') updateChatContext();
+        setSteps({ 1: 'done', 2: 'stopped' });
+        const httpLabel = data._httpStatus ? ` (HTTP ${escapeHtml(data._httpStatus)})` : '';
+        resultPanel.innerHTML = `
+          <h2>Yapay Zekâ Servis Hatası</h2>
+          <div class="alert alert-danger">
+            <strong>⚠️ Yapay Zekâ Analizi Tamamlanamadı${httpLabel}</strong><br/>
+            ${escapeHtml(data.message || 'Yapay zekâ servisi şu an yanıt veremedi. Lütfen biraz sonra tekrar deneyin.')}
+          </div>
+          ${pipelineHtml(pipelineStates(data), false)}
+          ${data.disclaimer ? `<div class="disclaimer-box"><strong>Zorunlu Uyarı:</strong> ${escapeHtml(data.disclaimer)}</div>` : ''}
+        `;
+        return;
+      }
+
       lastReport = data;
       if (typeof updateChatContext === 'function') updateChatContext(); // sohbet panelindeki rapor kutusu
       const flags = Array.isArray(data.flags) ? data.flags : [];
@@ -832,6 +852,13 @@
       const res = await fetch(url, { method: 'POST', body: formData });
       if (!res.ok) {
         const errTxt = await res.text();
+        try {
+          const parsed = JSON.parse(errTxt);
+          if (parsed && parsed.status === 'error' && parsed.message) {
+            parsed._httpStatus = res.status;
+            return parsed;
+          }
+        } catch (_) {}
         const err = new Error(`HTTP ${res.status}: ${errTxt.slice(0, 250)}`);
         err.status = res.status;
         throw err;
@@ -854,7 +881,7 @@
         const data = await postPdf(targetUrl, selectedFile);
         data._via = currentMode === 'test' ? 'Test' : 'Canlı';
         renderReport(data);
-        addToHistory(data);
+        if (data.status !== 'error') addToHistory(data);
       } catch (err) {
         setSteps({ 1: 'done', 2: 'stopped' });
         resultPanel.innerHTML = `
