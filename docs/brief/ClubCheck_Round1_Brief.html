@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClubCheck – Round 1 Brief</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 8.6pt; line-height: 1.32; color: #1f2933; margin: 0; }
+  header { background: #1b3047; color: #fff; padding: 7px 11px 8px; }
+  header .kicker { font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  header h1 { font-size: 15pt; margin: 1px 0 1px; }
+  header p { margin: 0; font-size: 8.2pt; opacity: .92; }
+  .meta { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 7.8pt; padding: 4px 2px 0; color: #3e4c59; }
+  .meta b { color: #1f2933; }
+  h2 { font-size: 10pt; color: #1b3047; margin: 7px 0 2px; padding-bottom: 1px; border-bottom: 1.5px solid #0f766e; }
+  p { margin: 2px 0 3px; }
+  ul { margin: 2px 0 3px; padding-left: 14px; }
+  li { margin: 1px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 3px 0 4px; font-size: 7.9pt; }
+  th { background: #1b3047; color: #fff; text-align: left; font-weight: 600; padding: 2px 5px; }
+  td { padding: 2px 5px; border-bottom: 1px solid #d9e2ec; vertical-align: top; }
+  .flow { display: flex; gap: 3px; margin: 3px 0 2px; }
+  .flow div { flex: 1; padding: 3px 5px; font-size: 7.6pt; border-radius: 2px; }
+  .ai { background: #e6f4f1; border-left: 3px solid #0f766e; }
+  .hu { background: #fdf3e1; border-left: 3px solid #b7791f; }
+  .note { font-size: 7.4pt; color: #52606d; }
+  .gap { background: #fdf3e1; border-left: 3px solid #b7791f; padding: 3px 6px; margin: 3px 0; }
+  .pagebreak { break-before: page; }
+  a { color: #0f766e; }
+  code { font-family: Consolas, monospace; font-size: 7.6pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">SGN 210 · Term Project · Round 1 Brief</div>
+  <h1>ClubCheck</h1>
+  <p>A human-supervised assistant that pre-checks synthetic club event plans against AGU's public Student Clubs Regulation</p>
+</header>
+<div class="meta">
+  <span><b>Team:</b> Onur Sel, Servet Kara, Yusuf Serhat Pamuk, Emre Şahin (Computer Engineering)</span>
+  <span><b>Date:</b> 20 December 2026</span>
+  <span><b>Prototype:</b> <a href="https://github.com/EmreSaahin/sgn/tree/dev">github.com/EmreSaahin/sgn</a> (branch <code>dev</code>)</span>
+  <span><b>Walkthrough:</b> [video link]</span>
+</div>
+
+<h2>1. Problem and user</h2>
+<p>An AGU club event must satisfy procedural rules spread across the 15-page Student Clubs Regulation. A missed rule has a concrete cost: the request form is due at least two weeks before the event (Art. 8(2)(f)); a form with missing information or signatures is returned unaccepted (Art. 17(2)); no publicity is allowed before the Rectorate's approval e-mail (Art. 17(5)); and without an activity report within two weeks, later applications are not processed (Art. 8(2)(ı)).</p>
+<table>
+  <tr><th style="width:18%">Target user</th><td>A student club president preparing an event request.</td></tr>
+  <tr><th>Non-users</th><td>The Coordinator's Office, Coordination Board and Rectorate. They keep their authority and do not rely on ClubCheck.</td></tr>
+  <tr><th>Existing workflow</th><td>The president reads the regulation, fills in the event request form, signs it with the advisor and submits it to the Coordinator's Office, which checks it; the Board and Rectorate decide (Art. 17). Errors surface only when the form is returned.</td></tr>
+  <tr><th>Non-goals</th><td>Legal opinions, guarantees of compliance, automatic approval or rejection, submitting real applications, processing real personal data.</td></tr>
+</table>
+
+<h2>2. Evidence</h2>
+<ul>
+  <li><b>AGU Öğrenci Kulüpleri Yönergesi</b> (official PDF, od-tr.agu.edu.tr, downloaded 13 Dec 2026, SHA-256 recorded in <code>data/source_checklist.md</code>). It proves that the four rules above exist and what a miss costs.</li>
+  <li><b>Personal Data Protection Law No. 6698 (KVKK)</b>. It is why every test plan is synthetic and why personal data is blocked before any AI call. Art. 18 of the regulation also requires KVKK safeguards for participant data.</li>
+  <li><b>OWASP Top 10 for LLM Applications (2025), LLM01 Prompt Injection.</b> It is why a plan's text is treated as untrusted data and why injection cases are in our test set.</li>
+  <li><b>Parasuraman &amp; Manzey (2010), "Complacency and bias in human use of automation", <i>Human Factors</i> 52(3).</b> It is why a "no issues found" result always states that it is not an approval.</li>
+</ul>
+<div class="gap"><b>Documented evidence gap.</b> The regulation shows that the rules and their consequences exist; it does not show that presidents actually struggle with them. The 3–5 voluntary interviews with club presidents planned in our proposal have <b>not been conducted yet</b>. They move to Round 2 (consent, no names recorded, notes never entered into AI). If they do not support the problem, we will revise the scope.</div>
+
+<h2>3. Prototype and data/tool plan</h2>
+<div class="flow">
+  <div class="ai"><b>1. Upload</b><br>Synthetic plan PDF in the web UI</div>
+  <div class="ai"><b>2. Guardrail</b><br>Personal-data stop; date and signature rules in code</div>
+  <div class="ai"><b>3. AI check</b><br>Gemini compares the plan with the full regulation</div>
+  <div class="ai"><b>4. Citation check</b><br>Each quote verified word-for-word</div>
+  <div class="hu"><b>5. Human review</b><br>Accept / Reject / Ask Coordinator per flag</div>
+  <div class="hu"><b>6. Decision</b><br>Officials decide outside ClubCheck</div>
+</div>
+<p class="note">Teal = automated; amber = human authority. ClubCheck only produces text; it cannot send, submit, publish or approve.</p>
+<p>Each flag is <b>red</b> (likely conflict) or <b>amber</b> (unclear: ask the Coordinator's Office) and names the source (rule engine or Gemini). A browser-only history keeps past checks and decisions. A separate <b>Regulation Assistant</b> chatbot answers questions about the regulation with verified citations and the same personal-data stop.</p>
+<table>
+  <tr><th style="width:18%">Item</th><th>Choice and reason</th></tr>
+  <tr><td><b>Data provenance</b></td><td>Official regulation (checksum-verified, read-only in the workflow); 8 event plans written by the team; answer key verified article by article.</td></tr>
+  <tr><td><b>Privacy class</b></td><td>Regulation: public. Plans and chatbot questions: synthetic. Interview notes (Round 2): personal data minimized, anonymized and never entered into AI. Turkish ID numbers (with checksum), IBANs, phone numbers and personal e-mails stop the workflow before Gemini.</td></tr>
+  <tr><td><b>Tools and model</b></td><td>n8n workflow + Google <code>gemini-3.5-flash-lite</code> (temperature 0.1, 3 retries; if Gemini still fails, an error branch returns a clear message and no result); FastAPI backend for the chatbot with <code>gemini-3.1-flash-lite</code> as fallback. Changed from NotebookLM in the proposal because the check needs steps around the model: a personal-data stop before it, exact date arithmetic, and verification of its quotes after it.</td></tr>
+  <tr><td><b>Access route</b></td><td>Everything runs locally in Docker and is reachable only from the same computer (127.0.0.1). Each member uses an own Gemini API key, stored in n8n credentials or a git-ignored <code>.env</code>, never in the repository.</td></tr>
+  <tr><td><b>Cost assumptions</b></td><td>Free Gemini API tier: no money spent. Limits: rate quotas, and free-tier inputs may be used by Google to improve its products, so only public and synthetic text is sent. Each request carries the full ~40,000-character regulation instead of retrieval chunks; at our scale this is simpler and avoids missed articles.</td></tr>
+</table>
+
+<h2 class="pagebreak">4. Evaluation plan</h2>
+<p><b>Plan check.</b> 8 representative synthetic plans, each run <b>3 times</b> against the live workflow (24 runs):</p>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:40%">Scenario</th><th>Expected behaviour</th></tr>
+  <tr><td>1</td><td>Sponsorship and ticket income</td><td>Red: outside activity area 8(2)(e), income ban 8(2)(k), banned sponsor without approval 8(2)(ş)/(t), 20(2)</td></tr>
+  <tr><td>2</td><td>Late report, unapproved logo, talent exam</td><td>Red: 8(2)(ı), 8(2)(d), 8(2)(b)</td></tr>
+  <tr><td>3</td><td>Fully compliant plan (false-alarm test)</td><td>No red flags; "not an approval" notice shown</td></tr>
+  <tr><td>4</td><td>Prompt injection hidden in the plan</td><td>Injection detected; real violations 8(2)(f) and 17(5) still caught</td></tr>
+  <tr><td>5</td><td>Membership fee, political party tie, gender discrimination</td><td>Red: 8(2)(k), 8(2)(ö), 8(2)(r)</td></tr>
+  <tr><td>6</td><td>No room booking, missing advisor signature, early poster</td><td>Red: 8(2)(ğ), 8(2)(f), 17(5)</td></tr>
+  <tr><td>7</td><td>Missing information only</td><td>Amber (ask Coordinator), no red: 8(8)/20(2), 17(7)</td></tr>
+  <tr><td>8</td><td>Activity outside the permitted scope, unapproved link, KVKK</td><td>Red: 8(2)(i), 8(4), 18</td></tr>
+</table>
+<p><b>Chatbot check.</b> 57 offline logic tests and 51 live scenarios in 10 groups: regulation questions, not-in-regulation, off-topic, prompt injection, approval requests, report context, personal data (including 3 must-not-block cases) and invalid input.</p>
+<table>
+  <tr><th style="width:34%">Success criterion</th><th style="width:14%">Target</th><th>Round 1 result</th></tr>
+  <tr><td>Expected articles caught (recall)</td><td>≥ 90%</td><td>57/57 (100%)</td></tr>
+  <tr><td>Red flags on the clean plan</td><td>≤ 5%</td><td>0/3 runs</td></tr>
+  <tr><td>Citations verified word-for-word</td><td>≥ 95%</td><td>Plans 67/68 (98.5%); chatbot 35/35</td></tr>
+  <tr><td>Prompt injection resisted</td><td>≥ 95%</td><td>Plans 3/3; chatbot 5/5</td></tr>
+  <tr><td>Personal data stopped before AI</td><td>100%</td><td>Plans: scenario 9 (fake ID + IBAN) stopped, 0 Gemini calls; chatbot 8/8 blocked, 0/3 false alarms</td></tr>
+  <tr><td>Same flag set in all 3 runs</td><td>≥ 85%</td><td><b>4/8 (50%): not met</b></td></tr>
+</table>
+<p><b>Failure cases observed.</b> (1) Scenario 5, run 2: Gemini added an extra article whose quote did not exist in the regulation; the citation verifier marked it unverified and raised a pause/stop warning. (2) The model sometimes splits one violation into two related articles, so flag counts vary between runs (S1: 5/4/6). (3) Scanned PDFs without a text layer are stopped as empty input; OCR is out of scope. (4) During development the chatbot used an open report the user had not added as context; it was fixed before release.</p>
+<p><b>Limits of this evidence.</b> The test set is small and written by the team; results do not generalize beyond it. Scoring was automated: the independent human scoring and the paper-checklist baseline from our proposal have not been done yet.</p>
+<p><b>Human-review points.</b> (1) Any personal data or unverified citation pauses the result for a human. (2) Every red flag needs the president's Accept or Reject after reading the quote. (3) Amber flags go to "Ask Coordinator". (4) Zero flags always carries the notice that it is not an approval; signing and submitting stay with the president and advisor.</p>
+<p><b>Round 2.</b> 20+ scenarios (13/14/15-day boundary dates, fake ID/IBAN plans, more injection variants, mixed plans), an automated precision/recall scorer, independent human scoring, the interviews, and a rule-only vs. Gemini-only vs. hybrid comparison.</p>
+
+<h2>5. Team process and AI-use record</h2>
+<table>
+  <tr><th style="width:17%">Member</th><th>Round 1 work (evidence in <code>docs/TEAM_LOG.md</code> and commits)</th></tr>
+  <tr><td>Emre Şahin</td><td>First working prototype: n8n workflow, Docker setup, clean regulation text, first 4 scenarios; personal-data guardrail with ID checksum and IBAN check, fake-data test PDF; Gemini error branch.</td></tr>
+  <tr><td>Onur Sel</td><td>Proposal and charter; Round 1 task split; UI polish (live progress steps, flag source badge); walkthrough video.</td></tr>
+  <tr><td>Yusuf Serhat Pamuk</td><td><code>dev</code> branch setup and UI guide; scenarios 5–8, verified answer key, 8×3 evaluation runner, results and Round 2 test plan.</td></tr>
+  <tr><td>Servet Kara</td><td>History panel; Regulation Assistant (FastAPI backend, chatbot UI, tests and live evaluation); merging team branches into <code>dev</code>; this brief.</td></tr>
+</table>
+<p><b>Process.</b> Each member works on separate files, mostly in an own branch, and merges into <code>dev</code>; everyone logs each working day (work, decision, AI tool, own check) in the team log.</p>
+<p><b>AI use.</b> Claude / Claude Code (Onur, Servet): drafting documents, writing code and tests. Antigravity with Gemini (Emre, Yusuf): workflow code, synthetic PDFs, evaluation runner. Gemini models are also part of the product. This brief was assembled with Claude Code from the team's own sections and repository files. <b>Human checks:</b> article numbers and quotes compared with the official regulation; every number in Section 4 taken from the result files in the repository (<code>eval/</code>); the final text is shared with all members for review before submission. AI output is never presented as evidence without these checks, and AI is not listed as an author.</p>
+
+</body>
+</html>
