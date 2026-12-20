@@ -58,6 +58,12 @@
   - Hata çıkışı (`index 1`) → `Gemini Hata Mesaji Hazirla` → `Respond to Webhook (AI Hatasi)` (HTTP 503 + anlaşılır Türkçe JSON + zorunlu uyarı).
 - **Desteklenen Hata Sınıfları (6/6 Birim Testi Geçti):** `service_unavailable` (503), `rate_limit` (429), `auth_error` (401/403), `model_unavailable` (404), `timeout` ve `ai_service_error` (genel).
 
+### Canlı Arayüz Kanıt Ekran Görüntüsü (`eval/screenshots/gemini_503_error_ui.png`)
+
+![Gemini HTTP 503 Hata Ekranı](screenshots/gemini_503_error_ui.png)
+
+*Yukarıdaki ekran görüntüsünde Gemini hata dalı tetiklendiğinde arayüzün ham JSON yerine temiz **"Yapay Zekâ Servis Hatası (HTTP 503)"** mesajını, 4 adımlı akış zaman çizelgesini (`Kişisel veri taraması: Tamamlandı`, `Kural motoru: Tamamlandı`, `Yönerge karşılaştırması: Durduruldu`, `Alıntı doğrulama: Çalıştırılmadı`) ve zorunlu onay değildir uyarısını gösterdiği görülmektedir.*
+
 ### Canlı Hata Dalı Yanıtı (Geçici Geçersiz Model ile Tetiklenen Canlı Test)
 - **HTTP Durum Kodu:** `HTTP/1.1 503 Service Unavailable` (`Access-Control-Allow-Origin: *`)
 - **Dönen JSON:**
