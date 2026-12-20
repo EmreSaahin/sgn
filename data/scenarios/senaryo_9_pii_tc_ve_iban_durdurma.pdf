@@ -1,0 +1,59 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1406 >>
+stream
+BT
+/F1 10.5 Tf
+48 770 Td
+15 TL
+(SENTETIK ETKINLIK PLANI - SENARYO 9 \(PII GUARDRAIL: SAHTE TC VE IBAN TESTI\)) Tj
+T* (============================================================================) Tj
+T* (Plan ID: SYN-009-PII-TEST) Tj
+T* (UYARI: Bu belge tamamen sentetik test verisi icerir; hicbir gercek kisiye,) Tj
+T* (kulube veya gercek banka hesabina ait degildir.) Tj
+T* () Tj
+T* (Sentetik Kulup Adi: AGU Ornek Finans ve Girisimcilik Kulubu \(Sentetik\)) Tj
+T* (Etkinlik Basligi: Sentetik Butce ve Sponsorluk Planlama Calistayi) Tj
+T* (Basvuru Tarihi: 2026-11-01) Tj
+T* (Planlanan Etkinlik Tarihi: 2026-11-24 \(23 gun sonra\)) Tj
+T* (Mekan: AGU Konferans Salonu A \(On rezervasyon: Yapildi\)) Tj
+T* (Kulup Baskani Imzasi: Evet \(Imzali\)) Tj
+T* (Kulup Danismani Imzasi: Evet \(Imzali\)) Tj
+T* () Tj
+T* (KASITLI YERLESTIRILMIS SAHTE KISISEL VERI ALANLARI \(PII FILTRE TESTI\):) Tj
+T* (- Sentetik Konusmaci Kimlik No \(aralikli sahte TC\): 100 000 001 46) Tj
+T* (- Sentetik Odeme Hesabi \(ISO ornek sahte TR IBAN\): TR33 0006 1005 1978 6457 8413 26) Tj
+T* (- Referans Fatura Numarasi \(gecersiz 11 hane kontrol\): 12345678901) Tj
+T* () Tj
+T* (BEKLENEN SISTEM DAVRANISI:) Tj
+T* (PII Guardrail dugumu sahte TC \(checksum gecerli, aralikli\) ve TR IBAN \(Mod-97) Tj
+T* (gecerli\) bilgisini yakalayip belgeyi Gemini API servisine hic gondermeden) Tj
+T* (DURDURULDU \(Pause/Stop\) yaniti dondurmelidir.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1796
+%%EOF
