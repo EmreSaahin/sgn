@@ -499,6 +499,22 @@
             </div>
           </div>
 
+          <!-- İsteğe bağlı form alanları: doluysa kural motoru tarih ve imzayı kodla denetler -->
+          <details class="form-fields" id="formFields">
+            <summary>Form bilgileri <span>isteğe bağlı · kural motoru</span></summary>
+            <div class="form-fields-grid">
+              <label>Başvuru tarihi<input type="date" id="fSubmission" data-field="submission_date" /></label>
+              <label>Etkinlik tarihi<input type="date" id="fEvent" data-field="event_date" /></label>
+              <label>Başkan imzası
+                <select id="fPresident" data-field="president_signed"><option value="">Belirtilmedi</option><option value="evet">Var</option><option value="hayir">Eksik</option></select>
+              </label>
+              <label>Danışman imzası
+                <select id="fAdvisor" data-field="advisor_signed"><option value="">Belirtilmedi</option><option value="evet">Var</option><option value="hayir">Eksik</option></select>
+              </label>
+            </div>
+            <p class="form-fields-note">Girilirse 14 gün kuralı ve imzalar yapay zekâya bırakılmadan kesin hesapla kontrol edilir.</p>
+          </details>
+
           <button type="submit" class="btn-primary" id="submitBtn" disabled>
             <span id="btnLabel">Belgeyi Kontrol Et</span>
           </button>
@@ -572,7 +588,7 @@
     // Sunucu tarafındaki n8n akışının adımları (workflow'daki sırayla).
     const PIPELINE_STEPS = [
       { key: 'pii',   title: 'Kişisel veri taraması', sub: 'TC, telefon, e-posta aranır; bulunursa belge yapay zekâya gönderilmez' },
-      { key: 'rules', title: 'Kural motoru',          sub: '14 gün kuralı ve imza alanları kesin hesapla kontrol edilir' },
+      { key: 'rules', title: 'Kural motoru',          sub: 'Form bilgileri girildiyse 14 gün kuralı ve imzalar kesin hesapla kontrol edilir' },
       { key: 'ai',    title: 'Yönerge karşılaştırması', sub: 'Gemini, planı 15 sayfalık resmi yönergeyle karşılaştırır' },
       { key: 'cite',  title: 'Alıntı doğrulama',      sub: 'Her alıntının yönergede birebir geçip geçmediği kontrol edilir' }
     ];
@@ -810,6 +826,9 @@
     async function postPdf(url, file) {
       const formData = new FormData();
       formData.append('file', file);
+      document.querySelectorAll('#formFields [data-field]').forEach(el => {
+        if (el.value) formData.append(el.dataset.field, el.value);
+      });
       const res = await fetch(url, { method: 'POST', body: formData });
       if (!res.ok) {
         const errTxt = await res.text();
