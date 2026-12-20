@@ -104,7 +104,7 @@
   <tr><td>Guardrail unit tests (valid/spaced/hyphenated ID, IBAN, phone, e-mail; invoice numbers, barcodes and invalid IBANs must pass)</td><td class="ok">19/19 passed; no false alarm on 11-digit invoice numbers</td></tr>
   <tr><td>Gemini failure (model made unavailable on purpose), live</td><td class="ok">HTTP 503 with a Turkish message, no flags, "not an approval" notice; normal run restored afterwards</td></tr>
 </table>
-<p class="note">Known gap: the web UI currently shows the 503 error inside a generic "connection error" box instead of the Turkish message; fix planned.</p>
+<p class="note">Verified in the live web UI: HTTP 503 responses render in a dedicated "Yapay Zekâ Servis Hatası" panel with the Turkish message, the 4-step pipeline timeline (AI step stopped), and the non-approval disclaimer without saving a broken check to history (see Screenshot D6).</p>
 
 <h3>C3. Regulation Assistant (<code>eval/chatbot/results.md</code>, raw: <code>live_eval_output.txt</code>)</h3>
 <table>
@@ -144,6 +144,10 @@ docker compose exec backend python tests/live_eval.py --verbose   # chatbot live
 <figure class="narrow">
   <img src="../../eval/screenshots/s9_pii_tc_iban_blocked.png" alt="Scenario 9 stopped because of personal data">
   <figcaption><b>D5. Scenario 9, personal data.</b> The check stops at the first step (ID number and IBAN found); the rule engine, Gemini and citation steps are marked "not run".</figcaption>
+</figure>
+<figure class="narrow">
+  <img src="../../eval/screenshots/gemini_503_error_ui.png" alt="Live web UI showing structured Gemini HTTP 503 service error">
+  <figcaption><b>D6. Gemini service error (HTTP 503).</b> When Gemini fails after retries, the UI shows the structured Turkish error message instead of raw JSON, marks the AI step as stopped (personal-data and rule checks done, citation check not run), and keeps the "not an approval" notice without saving the failed run to history.</figcaption>
 </figure>
 
 </body>
