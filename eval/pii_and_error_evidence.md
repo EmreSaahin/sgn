@@ -12,6 +12,12 @@
 - **Veri Güvenliği:** Belgedeki tüm veriler %100 sentetiktir. `100 000 001 46` resmi TC checksum algoritması için standart yapay test vektörüdür; `TR33 0006 1005 1978 6457 8413 26` ise ISO-13616 uluslararası kamusal örnek IBAN'dır. Hiçbir gerçek kişiye veya banka hesabına ait değildir.
 - **Test Komutu:** `POST http://localhost:5678/webhook/clubcheck` (`file=@data/scenarios/senaryo_9_pii_tc_ve_iban_durdurma.pdf`)
 
+### Canlı Arayüz Kanıt Ekran Görüntüsü (`eval/screenshots/s9_pii_tc_iban_blocked.png`)
+
+![S9 PII TC ve IBAN Durdurma](screenshots/s9_pii_tc_iban_blocked.png)
+
+*Yukarıdaki ekran görüntüsünde `senaryo_9_pii_tc_ve_iban_durdurma.pdf` yüklendiğinde sistemin 1. adımda (`Kişisel veri taraması — Durduruldu`) durduğu, `tc_kimlik_no, iban` tespiti yaptığı ve Kural Motoru / Gemini / Alıntı Doğrulama adımlarının hiç çalıştırılmadığı görülmektedir.*
+
 ### Canlı n8n Yanıtı (Gemini Çağrılmadan Durduruldu)
 ```json
 {
