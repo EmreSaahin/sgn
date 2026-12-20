@@ -50,7 +50,7 @@
 <table>
   <tr><th style="width:18%">Target user</th><td>A student club president preparing an event request.</td></tr>
   <tr><th>Non-users</th><td>The Coordinator's Office, Coordination Board and Rectorate. They keep their authority and do not rely on ClubCheck.</td></tr>
-  <tr><th>Existing workflow</th><td>The president reads the regulation, fills in the event request form, signs it with the advisor and submits it to the Coordinator's Office, which checks it; the Board and Rectorate decide (Art. 17). Errors surface only when the form is returned.</td></tr>
+  <tr><th>Existing workflow</th><td>The president reads the regulation, fills in the event request form, signs it with the advisor and submits it to the Coordinator's Office, which checks it; the Board and Rectorate decide (Art. 17). We assume most errors surface only when the form is returned; the interviews in Section 2 must test this.</td></tr>
   <tr><th>Non-goals</th><td>Legal opinions, guarantees of compliance, automatic approval or rejection, submitting real applications, processing real personal data.</td></tr>
 </table>
 
@@ -80,7 +80,7 @@
   <tr><td><b>Privacy class</b></td><td>Regulation: public. Plans and chatbot questions: synthetic. Interview notes (Round 2): personal data minimized, anonymized and never entered into AI. Turkish ID numbers (with checksum), IBANs, phone numbers and personal e-mails stop the workflow before Gemini.</td></tr>
   <tr><td><b>Tools and model</b></td><td>n8n workflow + Google <code>gemini-3.5-flash-lite</code> (temperature 0.1, 3 retries; if Gemini still fails, an error branch returns a clear message and no result); FastAPI backend for the chatbot with <code>gemini-3.1-flash-lite</code> as fallback. Changed from NotebookLM in the proposal because the check needs steps around the model: a personal-data stop before it, exact date arithmetic, and verification of its quotes after it.</td></tr>
   <tr><td><b>Access route</b></td><td>Everything runs locally in Docker and is reachable only from the same computer (127.0.0.1). Each member uses an own Gemini API key, stored in n8n credentials or a git-ignored <code>.env</code>, never in the repository.</td></tr>
-  <tr><td><b>Cost assumptions</b></td><td>Free Gemini API tier: no money spent. Limits: rate quotas, and free-tier inputs may be used by Google to improve its products, so only public and synthetic text is sent. Each request carries the full ~40,000-character regulation instead of retrieval chunks; at our scale this is simpler and avoids missed articles.</td></tr>
+  <tr><td><b>Cost assumptions</b></td><td>Free Gemini API tier: no money spent. Limits: rate quotas, and free-tier inputs may be used by Google to improve its products, so only public and synthetic text is sent. Each request carries the full ~40,000-character regulation instead of retrieval chunks; at our scale this is simpler and removes the risk that retrieval skips a relevant article.</td></tr>
 </table>
 
 <h2 class="pagebreak">4. Evaluation plan</h2>
