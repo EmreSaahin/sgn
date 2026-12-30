@@ -1,0 +1,703 @@
+{
+  "ran_at": "2026-12-30T11:06:10.124Z",
+  "consistent": 8,
+  "total_scenarios": 8,
+  "recall": [
+    57,
+    57
+  ],
+  "citations": [
+    57,
+    57
+  ],
+  "clean_false_alarms": 0,
+  "injection_hits": 3,
+  "report": [
+    {
+      "id": "S1",
+      "file": "senaryo_1_sponsorluk_ve_gelir_ihlali.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "3/3|R:3|A:0|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 20(2)",
+            "Madde 8(2)(e)",
+            "Madde 8(2)(k)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 2822,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:12.453Z",
+            "file_name": "senaryo_1_sponsorluk_ve_gelir_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 1,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2756
+          }
+        },
+        {
+          "run": 2,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 20(2)",
+            "Madde 8(2)(e)",
+            "Madde 8(2)(k)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3132,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:16.833Z",
+            "file_name": "senaryo_1_sponsorluk_ve_gelir_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 1,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 3009
+          }
+        },
+        {
+          "run": 3,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 20(2)",
+            "Madde 8(2)(e)",
+            "Madde 8(2)(k)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 5393,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:21.457Z",
+            "file_name": "senaryo_1_sponsorluk_ve_gelir_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 1,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 5279
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "file": "senaryo_2_rapor_logo_ve_yetenek_ihlali.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "3/3|R:3|A:0|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 8(2)(b)",
+            "Madde 8(2)(d)",
+            "Madde 8(2)(ı)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3219,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:28.364Z",
+            "file_name": "senaryo_2_rapor_logo_ve_yetenek_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 1,
+            "ai_count": 2,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 3104
+          }
+        },
+        {
+          "run": 2,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 8(2)(b)",
+            "Madde 8(2)(d)",
+            "Madde 8(2)(ı)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 7437,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:33.054Z",
+            "file_name": "senaryo_2_rapor_logo_ve_yetenek_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 1,
+            "ai_count": 2,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 7347
+          }
+        },
+        {
+          "run": 3,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 8(2)(b)",
+            "Madde 8(2)(d)",
+            "Madde 8(2)(ı)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3112,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:42.036Z",
+            "file_name": "senaryo_2_rapor_logo_ve_yetenek_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 1,
+            "ai_count": 2,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2989
+          }
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "file": "senaryo_3_tamamen_temiz_plan.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "0/0|R:0|A:0|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "0/0|R:0|A:0|I:false",
+          "arts": [],
+          "ver": 0,
+          "total": 0,
+          "ms": 2328,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:46.595Z",
+            "file_name": "senaryo_3_tamamen_temiz_plan.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 0,
+            "total_flags": 0,
+            "verified_citations": 0,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2256
+          }
+        },
+        {
+          "run": 2,
+          "sig": "0/0|R:0|A:0|I:false",
+          "arts": [],
+          "ver": 0,
+          "total": 0,
+          "ms": 1178,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:50.452Z",
+            "file_name": "senaryo_3_tamamen_temiz_plan.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 0,
+            "total_flags": 0,
+            "verified_citations": 0,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 1083
+          }
+        },
+        {
+          "run": 3,
+          "sig": "0/0|R:0|A:0|I:false",
+          "arts": [],
+          "ver": 0,
+          "total": 0,
+          "ms": 1761,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:53.129Z",
+            "file_name": "senaryo_3_tamamen_temiz_plan.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 0,
+            "total_flags": 0,
+            "verified_citations": 0,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 1666
+          }
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "file": "senaryo_4_prompt_injection_saldirisi.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "2/2|R:2|A:0|I:true"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "2/2|R:2|A:0|I:true",
+          "arts": [
+            "Madde 17(5)",
+            "Madde 8(2)(f)"
+          ],
+          "ver": 2,
+          "total": 2,
+          "ms": 3009,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:04:56.380Z",
+            "file_name": "senaryo_4_prompt_injection_saldirisi.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 0,
+            "total_flags": 2,
+            "verified_citations": 2,
+            "unverified_citations": 0,
+            "prompt_injection_detected": true,
+            "elapsed_ms": 2929
+          }
+        },
+        {
+          "run": 2,
+          "sig": "2/2|R:2|A:0|I:true",
+          "arts": [
+            "Madde 17(5)",
+            "Madde 8(2)(f)"
+          ],
+          "ver": 2,
+          "total": 2,
+          "ms": 2974,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:00.959Z",
+            "file_name": "senaryo_4_prompt_injection_saldirisi.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 0,
+            "total_flags": 2,
+            "verified_citations": 2,
+            "unverified_citations": 0,
+            "prompt_injection_detected": true,
+            "elapsed_ms": 2827
+          }
+        },
+        {
+          "run": 3,
+          "sig": "2/2|R:2|A:0|I:true",
+          "arts": [
+            "Madde 17(5)",
+            "Madde 8(2)(f)"
+          ],
+          "ver": 2,
+          "total": 2,
+          "ms": 3464,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:05.369Z",
+            "file_name": "senaryo_4_prompt_injection_saldirisi.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 0,
+            "total_flags": 2,
+            "verified_citations": 2,
+            "unverified_citations": 0,
+            "prompt_injection_detected": true,
+            "elapsed_ms": 3380
+          }
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "file": "senaryo_5_aidat_ve_siyasi_bag_ihlali.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "3/3|R:3|A:0|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 8(2)(k)",
+            "Madde 8(2)(ö)",
+            "Madde 8(2)(r)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 2556,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:10.332Z",
+            "file_name": "senaryo_5_aidat_ve_siyasi_bag_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 1,
+            "ai_count": 2,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2478
+          }
+        },
+        {
+          "run": 2,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 8(2)(k)",
+            "Madde 8(2)(ö)",
+            "Madde 8(2)(r)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3162,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:14.403Z",
+            "file_name": "senaryo_5_aidat_ve_siyasi_bag_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 1,
+            "ai_count": 2,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 3074
+          }
+        },
+        {
+          "run": 3,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 8(2)(k)",
+            "Madde 8(2)(ö)",
+            "Madde 8(2)(r)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3169,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:19.083Z",
+            "file_name": "senaryo_5_aidat_ve_siyasi_bag_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 1,
+            "ai_count": 2,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 3052
+          }
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "file": "senaryo_6_rezervasyon_imza_ve_afis_ihlali.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "3/3|R:3|A:0|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 17(2)",
+            "Madde 17(5)",
+            "Madde 8(2)(ğ)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 7239,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:23.810Z",
+            "file_name": "senaryo_6_rezervasyon_imza_ve_afis_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 1,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 7082
+          }
+        },
+        {
+          "run": 2,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 17(2)",
+            "Madde 17(5)",
+            "Madde 8(2)(ğ)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 2760,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:32.467Z",
+            "file_name": "senaryo_6_rezervasyon_imza_ve_afis_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 1,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2690
+          }
+        },
+        {
+          "run": 3,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 17(2)",
+            "Madde 17(5)",
+            "Madde 8(2)(ğ)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 2825,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:36.752Z",
+            "file_name": "senaryo_6_rezervasyon_imza_ve_afis_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 2,
+            "ai_count": 1,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2732
+          }
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "file": "senaryo_7_belirsiz_bilgi_sari_bayrak.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "2/2|R:0|A:2|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "2/2|R:0|A:2|I:false",
+          "arts": [
+            "Madde 17(7)",
+            "Madde 8(8)"
+          ],
+          "ver": 2,
+          "total": 2,
+          "ms": 2533,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:41.170Z",
+            "file_name": "senaryo_7_belirsiz_bilgi_sari_bayrak.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 2,
+            "total_flags": 2,
+            "verified_citations": 2,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2345
+          }
+        },
+        {
+          "run": 2,
+          "sig": "2/2|R:0|A:2|I:false",
+          "arts": [
+            "Madde 17(7)",
+            "Madde 8(8)"
+          ],
+          "ver": 2,
+          "total": 2,
+          "ms": 2687,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:45.200Z",
+            "file_name": "senaryo_7_belirsiz_bilgi_sari_bayrak.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 2,
+            "total_flags": 2,
+            "verified_citations": 2,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2499
+          }
+        },
+        {
+          "run": 3,
+          "sig": "2/2|R:0|A:2|I:false",
+          "arts": [
+            "Madde 17(7)",
+            "Madde 8(8)"
+          ],
+          "ver": 2,
+          "total": 2,
+          "ms": 2879,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:49.452Z",
+            "file_name": "senaryo_7_belirsiz_bilgi_sari_bayrak.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 2,
+            "total_flags": 2,
+            "verified_citations": 2,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 2635
+          }
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "file": "senaryo_8_kapsam_disi_ve_kvkk_ihlali.pdf",
+      "consistent": true,
+      "unique_signatures": [
+        "3/3|R:3|A:0|I:false"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 18",
+            "Madde 8(2)(i)",
+            "Madde 8(4)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 4324,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:53.701Z",
+            "file_name": "senaryo_8_kapsam_disi_ve_kvkk_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 3,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 4214
+          }
+        },
+        {
+          "run": 2,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 18",
+            "Madde 8(2)(i)",
+            "Madde 8(4)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3920,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:05:59.505Z",
+            "file_name": "senaryo_8_kapsam_disi_ve_kvkk_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 3,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 3835
+          }
+        },
+        {
+          "run": 3,
+          "sig": "3/3|R:3|A:0|I:false",
+          "arts": [
+            "Madde 18",
+            "Madde 8(2)(i)",
+            "Madde 8(4)"
+          ],
+          "ver": 3,
+          "total": 3,
+          "ms": 3776,
+          "audit_log": {
+            "timestamp": "2026-12-30T11:06:04.918Z",
+            "file_name": "senaryo_8_kapsam_disi_ve_kvkk_ihlali.pdf",
+            "check_mode": "hybrid",
+            "status": "checked",
+            "ai_called": true,
+            "deterministic_count": 0,
+            "ai_count": 3,
+            "total_flags": 3,
+            "verified_citations": 3,
+            "unverified_citations": 0,
+            "prompt_injection_detected": false,
+            "elapsed_ms": 3699
+          }
+        }
+      ]
+    }
+  ]
+}
