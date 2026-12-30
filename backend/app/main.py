@@ -12,9 +12,12 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
+
+from app import auth, plan_check
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
@@ -202,6 +205,18 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+app.include_router(auth.router)
+app.include_router(plan_check.router)
+
+
+@app.middleware("http")
+async def check_origin(request: Request, call_next):
+    """CSRF koruması: başka bir siteden gelen, veri değiştiren istekleri reddet.
+    Tarayıcı dışı istemciler (n8n, test betikleri) Origin göndermez."""
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD", "OPTIONS") and origin and origin not in ALLOWED_ORIGINS:
+        return JSONResponse({"detail": "İzin verilmeyen kaynak."}, status_code=403)
+    return await call_next(request)
 
 
 # ---------- n8n'in kullanması için kural uç noktaları ----------
@@ -350,7 +365,7 @@ def blocked_reason(res: httpx.Response) -> str | None:
 
 
 @app.post("/api/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest):
+async def chat(req: ChatRequest, user: dict = Depends(auth.require_user)):
     # Gemini'ye giden her metni kontrol et: mesaj, sohbet geçmişi ve rapor özeti
     sources = {
         "message": [req.message],

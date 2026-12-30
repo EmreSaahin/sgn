@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giriş — ClubCheck</title>
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+      </div>
+      <div>
+        <strong>ClubCheck</strong>
+        <span>AGÜ kulüp etkinliği ön kontrolü</span>
+      </div>
+    </div>
+
+    <h1 id="title" tabindex="-1">Giriş yap</h1>
+    <p id="lead" class="auth-lead"></p>
+    <div id="message" class="auth-message" role="alert" hidden></div>
+
+    <form id="authForm" novalidate>
+      <div class="field" data-field="email">
+        <label for="email">E-posta</label>
+        <input id="email" name="email" type="email" autocomplete="username" maxlength="254" />
+      </div>
+      <div class="field" data-field="code">
+        <label for="code">6 haneli kod</label>
+        <input id="code" name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+      </div>
+      <div class="field" data-field="password">
+        <label for="password" id="passwordLabel">Şifre</label>
+        <div class="password-row">
+          <input id="password" name="password" type="password" maxlength="128" aria-describedby="passwordHint" />
+          <button type="button" id="showPassword" aria-pressed="false" aria-label="Şifreyi göster">Göster</button>
+        </div>
+        <p class="hint" id="passwordHint">En az 10 karakter.</p>
+      </div>
+      <div class="field check" data-field="notice">
+        <input id="notice" type="checkbox" />
+        <label for="notice"><a href="aydinlatma.html" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum.</label>
+      </div>
+      <button type="submit" class="auth-submit" id="submit">Giriş yap</button>
+    </form>
+
+    <div class="auth-links">
+      <button type="button" data-view="forgot" data-on="login">Şifremi unuttum</button>
+      <button type="button" data-view="register" data-on="login">Hesabım yok, kayıt ol</button>
+      <button type="button" id="resend" data-on="verify reset">Yeni kod gönder</button>
+      <button type="button" data-view="login" data-on="register verify forgot reset">Giriş ekranına dön</button>
+    </div>
+  </main>
+  <script src="giris.js"></script>
+</body>
+</html>

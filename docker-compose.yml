@@ -29,6 +29,7 @@ services:
       - "127.0.0.1:8080:80"
     volumes:
       - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
   backend:
     build: ./backend
@@ -41,10 +42,22 @@ services:
         required: false
     environment:
       - REGULATION_PATH=/data/agu_yonerge_clean.txt
-      - ALLOWED_ORIGINS=http://localhost:8080
+      - ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+      - AUTH_DB_PATH=/state/clubcheck.db
       - TZ=Europe/Istanbul
     volumes:
       - ./data:/data:ro
+      - backend_state:/state
+
+  # Geliştirme posta kutusu: gönderilen e-postaları yakalar, internete çıkarmaz.
+  # Gerçek e-posta göndermek için .env içindeki SMTP_* satırlarını doldurun.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: clubcheck-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   n8n_data:
+  backend_state:

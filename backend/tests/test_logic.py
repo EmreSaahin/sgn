@@ -13,6 +13,14 @@ from fastapi.testclient import TestClient
 import app.main as m
 
 client = TestClient(m.app)
+
+
+@pytest.fixture(autouse=True)
+def logged_in(monkeypatch):
+    """Bu dosya sohbet mantığını sınar; giriş kontrolü test_auth.py'de."""
+    monkeypatch.setitem(m.app.dependency_overrides, m.auth.require_user, lambda: {"id": 1, "email": "t@example.com"})
+
+
 PRIMARY, FALLBACK = m.MODELS[0], m.MODELS[-1]
 REAL_QUOTE = (
     "Öğrenci kulüpleri gelir elde edecek ticari faaliyette bulunamazlar "

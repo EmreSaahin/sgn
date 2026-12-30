@@ -9,7 +9,8 @@
         "responseMode": "responseNode",
         "options": {
           "allowedOrigins": "*"
-        }
+        },
+        "authentication": "headerAuth"
       },
       "id": "a1b2c3d4-0001-4000-8000-000000000001",
       "name": "Webhook (Frontend PDF)",

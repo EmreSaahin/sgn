@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="auth-pending">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -427,6 +427,7 @@
   <link rel="stylesheet" href="history.css" />
   <link rel="stylesheet" href="chat.css" />
   <link rel="stylesheet" href="ui.css" />
+  <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
   <header>
@@ -446,6 +447,14 @@
       <div class="header-badges">
         <span class="pill"><span class="pill-dot"></span> İnsan Denetimli (HITL)</span>
         <span class="pill">SGN 210</span>
+        <details class="account" id="account">
+          <summary aria-label="Hesap menüsü"><span id="accountEmail">Hesap</span></summary>
+          <div class="account-menu">
+            <a href="aydinlatma.html" target="_blank" rel="noopener">Aydınlatma metni</a>
+            <button type="button" id="logoutBtn">Çıkış yap</button>
+            <button type="button" id="deleteBtn" class="danger">Hesabımı sil</button>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -564,8 +573,9 @@
     let humanDecisions = {};
     let currentMode = 'live';
 
-    const LIVE_URL = 'http://localhost:5678/webhook/clubcheck';
-    const TEST_URL = 'http://localhost:5678/webhook-test/clubcheck';
+    // Plan n8n'e doğrudan değil, oturumu kontrol eden backend üzerinden gider
+    const LIVE_URL = '/api/check-plan?mode=live';
+    const TEST_URL = '/api/check-plan?mode=test';
 
     function setMode(mode) {
       currentMode = mode;
@@ -849,17 +859,19 @@
       document.querySelectorAll('#formFields [data-field]').forEach(el => {
         if (el.value) formData.append(el.dataset.field, el.value);
       });
-      const res = await fetch(url, { method: 'POST', body: formData });
+      const res = await apiFetch(url, { method: 'POST', body: formData });
       if (!res.ok) {
         const errTxt = await res.text();
+        let detail = `HTTP ${res.status}: ${errTxt.slice(0, 250)}`;
         try {
           const parsed = JSON.parse(errTxt);
           if (parsed && parsed.status === 'error' && parsed.message) {
             parsed._httpStatus = res.status;
             return parsed;
           }
+          if (parsed && typeof parsed.detail === 'string') detail = parsed.detail;
         } catch (_) {}
-        const err = new Error(`HTTP ${res.status}: ${errTxt.slice(0, 250)}`);
+        const err = new Error(detail);
         err.status = res.status;
         throw err;
       }
@@ -900,6 +912,24 @@
       }
     });
   </script>
+
+  <dialog class="account-dialog" id="deleteDialog" aria-labelledby="deleteTitle">
+    <form id="deleteForm">
+      <h2 id="deleteTitle">Hesabınız silinsin mi?</h2>
+      <p>E-postanız ve hesabınız sunucudan, geçmiş kontrolleriniz ve sohbetiniz bu tarayıcıdan silinir. Geri alınamaz.</p>
+      <div class="field">
+        <label for="deletePassword">Onaylamak için şifreniz</label>
+        <input type="password" id="deletePassword" autocomplete="current-password" maxlength="128" required />
+      </div>
+      <div class="auth-message is-error" id="deleteError" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="deleteCancel">Vazgeç</button>
+        <button type="submit" class="danger">Hesabımı sil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="auth.js"></script>
   <script src="history.js"></script>
 
   <!-- ---------- Yönerge Asistanı (chatbot) ---------- -->

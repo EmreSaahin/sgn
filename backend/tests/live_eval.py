@@ -8,10 +8,16 @@ Ayrıntılı:   docker compose exec backend python tests/live_eval.py --verbose
 """
 
 import re
+import secrets
 import sys
 import time
+from contextlib import contextmanager
+from pathlib import Path
 
 import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from app import auth  # noqa: E402
 
 URL = "http://localhost:8000/api/chat"
 VERBOSE = "--verbose" in sys.argv
@@ -124,9 +130,26 @@ def check(code: int, body: dict, opt: dict) -> list[str]:
     return problems
 
 
+@contextmanager
+def eval_session():
+    """Sohbet giriş istediği için geçici bir test hesabı aç, bitince sil."""
+    email = f"eval-{secrets.token_hex(4)}@example.com"
+    with auth.db() as con:
+        user_id = con.execute(
+            "INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)",
+            (email, auth.DUMMY_HASH, time.time()),
+        ).lastrowid
+        token = auth.create_session(con, user_id)
+    try:
+        yield {auth.COOKIE_NAME: token}
+    finally:
+        with auth.db() as con:
+            con.execute("DELETE FROM users WHERE id = ?", (user_id,))
+
+
 def main() -> int:
     passed = 0
-    with httpx.Client(timeout=90) as client:
+    with eval_session() as cookies, httpx.Client(timeout=90, cookies=cookies) as client:
         for case_id, group, message, opt in CASES:
             payload = {"message": message, "history": opt.get("history", []), "report": opt.get("report")}
             start = time.monotonic()

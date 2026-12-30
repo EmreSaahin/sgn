@@ -30,6 +30,11 @@ function getArg(name, fallback) {
   return idx !== -1 && args[idx + 1] ? args[idx + 1] : fallback;
 }
 const WEBHOOK_URL = getArg('--url', 'http://localhost:5678/webhook/clubcheck');
+// n8n webhook'u gizli anahtar ister; anahtar repo kökündeki .env dosyasından okunur
+const ENV_FILE = new URL('../.env', import.meta.url);
+const WEBHOOK_KEY = process.env.CLUBCHECK_WEBHOOK_KEY
+  || (fs.existsSync(ENV_FILE) && fs.readFileSync(ENV_FILE, 'utf8').match(/^CLUBCHECK_WEBHOOK_KEY=(.+)$/m)?.[1].trim())
+  || '';
 const RUNS_PER_SCENARIO = Number(getArg('--runs', '3'));
 const DELAY_MS = Number(getArg('--delay', '2500'));
 
@@ -152,7 +157,7 @@ async function sendPdf(filePath, fileName) {
   form.append('file', new Blob([buf], { type: 'application/pdf' }), fileName);
 
   const started = Date.now();
-  const res = await fetch(WEBHOOK_URL, { method: 'POST', body: form });
+  const res = await fetch(WEBHOOK_URL, { method: 'POST', body: form, headers: { 'X-ClubCheck-Key': WEBHOOK_KEY } });
   const elapsedMs = Date.now() - started;
   const text = await res.text();
   if (!res.ok) {

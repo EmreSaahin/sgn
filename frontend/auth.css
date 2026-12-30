@@ -1,0 +1,217 @@
+/* Giriş sistemi: giris.html, aydinlatma.html ve ana sayfadaki hesap menüsü. */
+
+[hidden] { display: none !important; }
+
+/* ---------- Giriş ve aydınlatma sayfaları ---------- */
+.auth-page {
+  --navy: #0f2744;
+  --teal: #0f766e;
+  --border: #cbd5e1;
+  --muted: #475569;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  line-height: 1.5;
+}
+.auth-page * { box-sizing: border-box; }
+.auth-page button, .auth-page input { font: inherit; }
+.auth-page a { color: var(--teal); }
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 28px;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.auth-brand strong { display: block; color: var(--navy); }
+.auth-brand span { font-size: 0.82rem; color: var(--muted); }
+.auth-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-logo svg {
+  width: 22px;
+  height: 22px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-card h1 { font-size: 1.35rem; margin: 0 0 4px; color: var(--navy); outline: none; }
+.auth-lead { margin: 0; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.auth-message { margin-top: 14px; padding: 10px 12px; border-radius: 8px; font-size: 0.87rem; }
+.auth-message.is-error { background: #fee2e2; color: #7f1d1d; }
+.auth-message.is-ok { background: #dcfce7; color: #14532d; }
+
+.field { margin-top: 16px; }
+.field > label { display: block; font-size: 0.87rem; font-weight: 600; margin-bottom: 6px; }
+.field input:not([type="checkbox"]) {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #fff;
+}
+.field input::placeholder { color: #64748b; }
+.field input[aria-invalid="true"] { border-color: #dc2626; }
+.field .code-input { font-size: 1.3rem; letter-spacing: 0.35em; font-variant-numeric: tabular-nums; }
+.hint { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
+.password-row { position: relative; }
+.password-row input { padding-right: 84px !important; }
+.password-row button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.field.check { display: flex; align-items: center; gap: 10px; }
+.field.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--teal); }
+.field.check label { margin: 0; font-weight: 400; }
+
+.auth-submit {
+  width: 100%;
+  height: 46px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.auth-submit:hover { background: #115e59; }
+.auth-submit:disabled { background: #64748b; cursor: wait; }
+
+.auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 14px; }
+.auth-links button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-links button:hover:not(:disabled) { text-decoration: underline; }
+.auth-links button:disabled { color: var(--muted); font-weight: 400; cursor: default; }
+
+.auth-page :focus-visible, .account :focus-visible, .account-dialog :focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #0f2744;
+}
+
+.auth-page.is-text { display: block; }
+.auth-page.is-text .auth-card { max-width: 720px; margin: 0 auto; }
+.auth-page.is-text h2 { font-size: 1.02rem; margin: 22px 0 4px; color: var(--navy); }
+.auth-page.is-text p, .auth-page.is-text ul { margin: 6px 0; font-size: 0.93rem; }
+.auth-page.is-text ul { padding-left: 20px; }
+
+/* ---------- Ana sayfa ---------- */
+/* Oturum doğrulanana kadar içerik görünmesin (asıl koruma sunucudadır) */
+.auth-pending body > * { visibility: hidden; }
+
+.account { position: relative; }
+.account summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.account summary::-webkit-details-marker { display: none; }
+.account summary::after { content: '▾'; }
+.account summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  width: 200px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 39, 68, 0.2);
+}
+.account-menu a, .account-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #0f172a;
+  font-size: 0.86rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-menu a:hover, .account-menu button:hover { background: #f1f5f9; }
+.account-menu .danger { color: #b91c1c; }
+
+.account-dialog {
+  width: min(420px, calc(100vw - 32px));
+  margin: auto;
+  padding: 22px;
+  border: 0;
+  border-radius: 14px;
+}
+.account-dialog::backdrop { background: rgba(15, 39, 68, 0.55); }
+.account-dialog h2 { font-size: 1.1rem; margin-bottom: 6px; }
+.account-dialog p { font-size: 0.89rem; color: #334155; }
+.account-dialog .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.account-dialog .dialog-actions button {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.account-dialog .dialog-actions .danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+
+@media (max-width: 600px) {
+  .auth-page { align-items: flex-start; }
+  .auth-card { padding: 22px 18px; }
+  .account-menu { right: auto; left: 0; }
+}

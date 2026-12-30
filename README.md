@@ -14,6 +14,7 @@ Bu proje, **SGN 210** dersi kapsamında Abdullah Gül Üniversitesi (AGÜ) **Ö�
   6. `Respond to Webhook` (Frontend'e JSON + zorunlu *"onay değildir"* uyarısı)
 - `frontend/index.html` — PDF sürükle-bırak yükleme, opsiyonel sabit şablon alanları, Kırmızı/Sarı bayrak kartları ve insan kararı (**Kabul Et / Reddet / Koordinatörlüğe Sor**) arayüzü
 - `backend/` — FastAPI servisi (`:8000`). `POST /api/chat`: **Yönerge Asistanı** chatbot'u. Mesajda kişisel veri varsa Gemini'ye göndermeden durdurur, yönergenin tamamını bağlam olarak verir ve modelin yazdığı her alıntıyı yönergede birebir doğrular (n8n'deki PII ve alıntı doğrulayıcı ile aynı kurallar). `GET /api/health`: durum kontrolü.
+- Giriş sistemi (kayıt, e-posta doğrulama, şifre sıfırlama, hesap silme): [docs/giris-sistemi.md](docs/giris-sistemi.md)
 - `data/agu_yonerge_clean.txt` — Resmi AGÜ Öğrenci Kulüpleri Yönergesi'nden çıkarılmış temiz UTF-8 metin (`/home/node/.n8n-files:ro` olarak n8n'e bağlanır)
 - `data/source_checklist.md` — Resmi kaynak doğrulama kaydı (URL, tarih, SHA-256)
 - `data/sample_synthetic_plan.pdf` ve `data/scenarios/` — Sistemi hemen denemek için sentetik test etkinlik planı PDF'leri ve cevap anahtarı
@@ -27,13 +28,15 @@ Bu proje, **SGN 210** dersi kapsamında Abdullah Gül Üniversitesi (AGÜ) **Ö�
 docker compose up -d
 ```
 - **n8n Arayüzü:** http://localhost:5678
-- **ClubCheck Frontend:** http://localhost:8080
+- **ClubCheck Frontend:** http://localhost:8080 (ilk açılışta hesap oluşturun)
+- **Yerel posta kutusu:** http://localhost:8025 (gerçek e-posta ayarlanmadıysa doğrulama kodları buraya düşer)
 
 ### 2. n8n'e Workflow'u Yükle ve Gemini API Key Ekle
 1. http://localhost:5678 adresini açın (ilk girişte lokal n8n hesabı oluşturun).
 2. Sağ üst menüden **Import from File** → `n8n/clubcheck_workflow.json` dosyasını seçin.
 3. Workflow içindeki **Google Gemini Chat Model** node'una tıklayın → **Credential to connect with** → **Create New Credential** → Google AI Studio'dan aldığınız ücretsiz **Gemini API Key**'i girip kaydedin. *(API anahtarı yalnızca n8n Credentials içinde saklanır; asla kodlara veya GitHub'a yazılmaz.)*
-4. Sağ üstten workflow'u **Active** (Publish / Aktif) konumuna getirin.
+4. **Webhook** düğümüne gizli anahtarı ekleyin: [docs/giris-sistemi.md](docs/giris-sistemi.md#n8n-webhook-anahtarı-herkes-kendi-bilgisayarında-bir-kez-yapar)
+5. Sağ üstten workflow'u **Active** (Publish / Aktif) konumuna getirin.
 
 ### 3. Frontend'den Test Et
 1. http://localhost:8080 adresini açın.

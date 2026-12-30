@@ -1,13 +1,12 @@
 // Geçmiş paneli: son 20 kontrol, tarayıcıda (localStorage) saklanır.
 // index.html'deki ana betikten SONRA yüklenmeli (renderReport, escapeHtml vb. orada).
 
-const HISTORY_KEY = 'clubcheck_history';
 const HISTORY_LIMIT = 20;
 let currentHistoryId = null;
 
 function loadHistory() {
   try {
-    const list = JSON.parse(localStorage.getItem(HISTORY_KEY));
+    const list = JSON.parse(localStorage.getItem(userKey('clubcheck_history')));
     return Array.isArray(list) ? list : [];
   } catch {
     return [];
@@ -15,7 +14,7 @@ function loadHistory() {
 }
 
 function saveHistory(list) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_LIMIT)));
+  localStorage.setItem(userKey('clubcheck_history'), JSON.stringify(list.slice(0, HISTORY_LIMIT)));
   renderHistory();
 }
 
@@ -51,7 +50,7 @@ function openHistory(id) {
 
 function clearHistory() {
   if (!confirm('Tüm geçmiş kontroller ve kararlar silinsin mi?')) return;
-  localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(userKey('clubcheck_history'));
   currentHistoryId = null;
   renderHistory();
 }
@@ -103,4 +102,4 @@ function renderHistory() {
   }).join('');
 }
 
-renderHistory();
+// İlk çizim, kullanıcı belli olunca auth.js tarafından yapılır.

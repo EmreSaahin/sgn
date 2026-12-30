@@ -1,8 +1,7 @@
 // Yönerge Asistanı (chatbot): backend /api/chat ile konuşur.
 // index.html'deki ana betikten SONRA yüklenmeli (lastReport, escapeHtml vb. orada).
 
-const CHAT_URL = 'http://localhost:8000/api/chat';
-const CHAT_KEY = 'clubcheck_chat';
+const CHAT_URL = '/api/chat';
 const CHAT_LIMIT = 40;
 const CHAT_SUGGESTIONS = [
   'Etkinlik başvurusunu kaç gün önce yapmalıyım?',
@@ -17,7 +16,7 @@ const chatSend = document.getElementById('chatSend');
 
 function loadChat() {
   try {
-    const list = JSON.parse(localStorage.getItem(CHAT_KEY));
+    const list = JSON.parse(localStorage.getItem(userKey('clubcheck_chat')));
     return Array.isArray(list) ? list : [];
   } catch {
     return [];
@@ -25,7 +24,7 @@ function loadChat() {
 }
 
 function saveChat(list) {
-  localStorage.setItem(CHAT_KEY, JSON.stringify(list.slice(-CHAT_LIMIT)));
+  localStorage.setItem(userKey('clubcheck_chat'), JSON.stringify(list.slice(-CHAT_LIMIT)));
 }
 
 function toggleChat() {
@@ -39,7 +38,7 @@ function toggleChat() {
 
 function clearChat() {
   if (!confirm('Sohbet geçmişi silinsin mi?')) return;
-  localStorage.removeItem(CHAT_KEY);
+  localStorage.removeItem(userKey('clubcheck_chat'));
   renderChat();
 }
 
@@ -131,7 +130,7 @@ async function sendChat(text) {
   renderChat(true);
 
   try {
-    const res = await fetch(CHAT_URL, {
+    const res = await apiFetch(CHAT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: text, history, report: useReport ? lastReport : null })
